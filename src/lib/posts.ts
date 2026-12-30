@@ -1,6 +1,9 @@
-// Shared post queries (published posts, category/tag counts). Used by the list, post and term pages.
+// Shared post queries (published posts, category/tag counts). Used by the post pages and the right column.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { byDateDesc, countTerms, isPublished, slugifyTerm } from '@lib/content-utils';
+import {
+  byDateDesc, countTerms, isPublished, matchesFilter,
+  type PostFilter, type TermCount,
+} from '@lib/content-utils';
 
 type Post = CollectionEntry<'posts'>;
 
@@ -11,11 +14,19 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return posts.sort(byDateDesc);
 }
 
-export async function getTerms(kind: 'categories' | 'tags'): Promise<ReturnType<typeof countTerms>> {
+/**
+ * What the reader can choose from, with post counts.
+ * Categories always cover all posts. Tags cover only the selected category, if there is one.
+ */
+export async function getTopics(
+  filter: PostFilter = {},
+): Promise<{ total: number; categories: TermCount[]; tags: TermCount[] }> {
   const posts = await getPublishedPosts();
-  return countTerms(posts.map((p) => p.data[kind]));
-}
-
-export function postsWithTerm(posts: Post[], kind: 'categories' | 'tags', slug: string): Post[] {
-  return posts.filter((p) => p.data[kind].some((name) => slugifyTerm(name) === slug));
+  const inCategory = posts.filter((p) => matchesFilter(p.data, { category: filter.category }));
+  return {
+    total: posts.length,
+    // countTerms takes a list of names per post, so a post's one category becomes a list of 0 or 1 names.
+    categories: countTerms(posts.map((p) => (p.data.category ? [p.data.category] : []))),
+    tags: countTerms(inCategory.map((p) => p.data.tags)),
+  };
 }

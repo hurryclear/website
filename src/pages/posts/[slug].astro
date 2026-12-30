@@ -3,10 +3,11 @@
 import { render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHeading from '@components/PageHeading.astro';
+import PostTopics from '@components/PostTopics.astro';
 import Prose from '@components/Prose.astro';
 import Icon from '@components/Icon.astro';
 import { getPublishedPosts } from '@lib/posts';
-import { formatDate, isoDate, slugifyTerm } from '@lib/content-utils';
+import { formatDate, isoDate } from '@lib/content-utils';
 
 // The file name [slug] makes this a dynamic route. Astro builds static HTML, so it has to
 // know every slug ahead of time: getStaticPaths returns one { params, props } per page.
@@ -19,27 +20,18 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 // render() turns the Markdown body into a component we can place in the template.
 const { Content } = await render(post);
-
-// Categories first, then tags, like the old site. Each links to its term page.
-// Names that slugify to '' have no term page, so they are left out (countTerms skips them too).
-const terms = [
-  ...post.data.categories.map((name) => ({ name, slug: slugifyTerm(name), kind: 'categories' })),
-  ...post.data.tags.map((name) => ({ name, slug: slugifyTerm(name), kind: 'tags' })),
-]
-  .filter((term) => term.slug !== '')
-  .map((term) => ({ name: term.name, href: `/${term.kind}/${term.slug}/` }));
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description} rail="categories" sourcePath={post.filePath}>
   <article>
     <PageHeading title={post.data.title} description={post.data.description} />
 
-    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+    <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
       <span class="inline-flex items-center gap-x-1">
         <Icon name="calendar" class="h-4 w-4" />
         <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
       </span>
-      {terms.map((term) => <a href={term.href} class="hover:text-emerald-600">#{term.name}</a>)}
+      <PostTopics category={post.data.category} tags={post.data.tags} />
     </div>
 
     <div class="mt-8">

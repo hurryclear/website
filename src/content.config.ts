@@ -3,11 +3,14 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { CATEGORIES } from './config';
 
 // Blog posts: src/content/posts/*.md, entry id = file name without extension.
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
-  schema: z.object({
+  // POSTS_DIR is only set by `npm run test:build`, to build the example posts in tests/fixtures/.
+  loader: glob({ pattern: '**/*.md', base: import.meta.env.POSTS_DIR ?? './src/content/posts' }),
+  // strictObject: a field that isn't listed here (a typo like `tag:`) is an error instead of being ignored.
+  schema: z.strictObject({
     title: z.string(),
     // Write dates as YYYY-MM-DD. A time plus offset can land on the previous UTC day, so reject it.
     date: z.coerce.date().refine((d) => d.getTime() % 86_400_000 === 0, {
@@ -15,7 +18,7 @@ const posts = defineCollection({
     }),
     description: z.string().optional(),
     draft: z.boolean().default(false),
-    categories: z.array(z.string()).default([]),
+    category: z.enum(CATEGORIES).optional(),
     tags: z.array(z.string()).default([]),
   }),
 });

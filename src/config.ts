@@ -14,6 +14,10 @@ export const SITE = {
   repoBranch: 'main',
 };
 
+// The big buckets a post can be in (`category: 'AI'` in its Markdown file). Add a new one here first.
+// src/content.config.ts checks posts against this list, so a misspelled category stops the build.
+export const CATEGORIES = ['AI', 'Projects'] as const;
+
 export const MAIN_NAV: { label: string; href: string }[] = [
   { label: 'Home', href: '/' },
   { label: 'Posts', href: '/posts/' },

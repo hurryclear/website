@@ -1,0 +1,41 @@
+---
+// The post list, newest first: /posts/ and every way to narrow it by category and tag.
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PostList from '@components/PostList.astro';
+import { getPublishedPosts, getTopics } from '@lib/posts';
+import { listFilters, matchesFilter, postsUrl } from '@lib/content-utils';
+import { t } from '../../i18n/ui';
+
+// TODO(hur): split this list into pages with paginate() once there are many posts.
+// Docs: https://docs.astro.build/en/guides/routing/ (section "Pagination").
+
+// The three dots in [...filter] make this a "rest" route: it matches any number of URL parts,
+// so this one file builds /posts/categories/ai/ as well as /posts/categories/ai/tags/nlp/.
+// A single post like /posts/hello-world/ is built by [slug].astro.
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return listFilters(posts.map((post) => post.data)).map((filter) => {
+    // '/posts/categories/ai/' -> 'categories/ai'. For '/posts/' nothing is left, and Astro
+    // wants undefined (not an empty string) to build the route without its rest part.
+    const rest = postsUrl(filter).slice('/posts/'.length, -1);
+    return { params: { filter: rest || undefined }, props: { filter } };
+  });
+}
+
+const { filter } = Astro.props;
+const posts = (await getPublishedPosts()).filter((post) => matchesFilter(post.data, filter));
+
+// The filter holds slugs ('nlp'); look up the names to show ('NLP').
+const topics = await getTopics(filter);
+const selectedNames = [
+  topics.categories.find((c) => c.slug === filter.category)?.name,
+  topics.tags.find((tag) => tag.slug === filter.tag)?.name,
+].filter((name) => name !== undefined);
+const title = selectedNames.join(', ') || t('posts.title');
+---
+
+<BaseLayout title={title} rail="categories">
+  {/* No visible heading, so the page starts with the first post. Screen readers still get one. */}
+  <h1 class="sr-only">{title}</h1>
+  <PostList posts={posts} />
+</BaseLayout>

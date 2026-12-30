@@ -13,7 +13,7 @@
     "check": "astro check",
     "test": "npm run test:unit && npm run test:build",
     "test:unit": "TZ=America/Los_Angeles node --test tests/*.test.ts",
-    "test:build": "astro build && node --test tests/*.test.mjs"
+    "test:build": "POSTS_DIR=./tests/fixtures/posts astro build --outDir dist-fixtures && astro build && node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.5",

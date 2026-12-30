@@ -6,6 +6,7 @@
   ],
   "exclude": [
     "dist",
+    "dist-fixtures",
     "tests"
   ],
   "compilerOptions": {

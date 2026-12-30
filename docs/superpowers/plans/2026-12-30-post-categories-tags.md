@@ -137,7 +137,7 @@ test('listFilters returns each combination that has posts, once', () => {
 `unknown-category/post.md` has a valid title and date plus `category: 'Ai'`. `old-field/post.md` has a valid title and date plus `categories: ['AI']`.
 
 - [ ] **Step 2: Set up the fixture build.**
-  - `src/content.config.ts`: the posts loader uses `base: process.env.POSTS_DIR ?? './src/content/posts'`, with a comment saying only the tests set it.
+  - `src/content.config.ts`: the posts loader uses `base: import.meta.env.POSTS_DIR ?? './src/content/posts'`, with a comment saying only the tests set it.
   - `package.json`: `"test:build": "POSTS_DIR=./tests/fixtures/posts astro build --outDir dist-fixtures && astro build && node --test tests/*.test.mjs"`. The two builds share Astro's content cache, so they must not run at the same time. The real build goes last so `dist/` is always the real site.
   - Add `dist-fixtures/` to `.gitignore` and `dist-fixtures` to `exclude` in `tsconfig.json` (otherwise `astro check` reports on the built files).
 

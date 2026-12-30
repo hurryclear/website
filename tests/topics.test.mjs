@@ -116,17 +116,36 @@ test('list pages load no script beyond what the privacy page loads', () => {
   assert.equal(scripts(fixture('posts/')), scripts(fixture('privacy/')));
 });
 
-// Runs after both builds. These stop while reading the posts, so nothing is written to disk.
-function failedBuild(dir) {
-  const run = spawnSync('npx', ['astro', 'build', '--outDir', 'dist-fixtures/bad'], {
+// Runs `npm run build` with other example posts, after the builds in `npm run test:build`.
+function build(dir) {
+  return spawnSync('npm', ['run', 'build', '--', '--outDir', `dist-fixtures/${dir}`], {
     env: { ...process.env, POSTS_DIR: `./tests/fixtures/${dir}` },
     encoding: 'utf8',
   });
-  assert.notEqual(run.status, 0);
-  return run.stdout + run.stderr;
 }
 
+test('a site without any categories or tags has no empty section and no stray dots', () => {
+  assert.equal(build('no-topics').status, 0);
+  const html = readPage('posts/', 'dist-fixtures/no-topics');
+  assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 1']);
+  assert.doesNotMatch(between(html, '<aside', '</aside>'), />Tags</);
+  assert.doesNotMatch(between(html, '<ul id="posts"', '</ul>'), /·/);
+});
+
+// Astro caches posts between builds, and an empty posts folder doesn't clear that cache.
+// `--force` in the build script does. Without it, example posts could end up on the real site.
+test('a build never contains posts from an earlier build', () => {
+  assert.equal(build('no-posts').status, 0);
+  const html = readPage('posts/', 'dist-fixtures/no-posts');
+  assert.match(html, /Nothing here yet\./);
+  assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 0']);
+});
+
 test('an unknown category or field stops the build and names it', () => {
-  assert.match(failedBuild('unknown-category'), /category: Invalid option: expected one of "AI"\|"Projects"/);
-  assert.match(failedBuild('old-field'), /Unrecognized key: "categories"/);
+  const unknown = build('unknown-category');
+  assert.notEqual(unknown.status, 0);
+  assert.match(unknown.stdout + unknown.stderr, /category: Invalid option: expected one of "AI"\|"Projects"/);
+  const old = build('old-field');
+  assert.notEqual(old.status, 0);
+  assert.match(old.stdout + old.stderr, /Unrecognized key: "categories"/);
 });

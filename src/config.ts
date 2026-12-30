@@ -14,7 +14,8 @@ export const SITE = {
   repoBranch: 'main',
 };
 
-// The big buckets a post can be in (`category: 'AI'` in its Markdown file). Add a new one here first.
+// The big buckets a post can be in (`category: 'AI'` in its Markdown file). Add a new one here first,
+// then restart the dev server: a running one keeps using the old list.
 // src/content.config.ts checks posts against this list, so a misspelled category stops the build.
 export const CATEGORIES = ['AI', 'Projects'] as const;
 

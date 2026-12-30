@@ -48,7 +48,7 @@ A wrong, missing or unknown field makes the build fail with a message naming the
 
 ## Categories and tags
 
-A **category** is a big bucket. A post has at most one, and it must be in the `CATEGORIES` list in `src/config.ts`. To add a category, add its name there.
+A **category** is a big bucket. A post has at most one, and it must be in the `CATEGORIES` list in `src/config.ts`. To add a category, add its name there and restart the dev server (`npx astro dev stop`, then start it again), because a running one keeps using the old list.
 
 A **tag** is a detail. A post can have any number, and tags are shared by all categories. `NLP` and `nlp` count as the same tag.
 
@@ -73,7 +73,7 @@ npx astro dev logs           # see its output
 npx astro dev stop           # stop it
 npm test                 # unit tests, then build + HTML tests
 npm run check            # astro check: types and Astro errors (stop the dev server first)
-npm run build            # production build into dist/
+npm run build            # production build into dist/ (--force: ignore posts cached by earlier builds)
 ```
 
 Needs Node 22.12 or newer.

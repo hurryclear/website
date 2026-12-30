@@ -1,0 +1,1 @@
+Empty on purpose: a site without posts. Git only keeps a folder that has a file in it.

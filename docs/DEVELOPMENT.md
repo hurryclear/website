@@ -9,20 +9,22 @@ Astro turns files into pages. A `.astro` file has a code fence (`---`) at the to
 ```
 astro.config.mjs        site URL, React integration, Tailwind plugin
 wrangler.jsonc          Cloudflare config: serve ./dist
-src/config.ts           site name, nav links, social links (the old hugo.yaml params)
+src/config.ts           site name, nav links, social links (the old hugo.yaml params), post categories
 src/content.config.ts   the shape (schema) of posts and pages
 src/content/posts/      one .md file per blog post
 src/content/pages/      text for home, about, privacy
 src/i18n/ui.ts          UI strings and the t() lookup
 src/lib/                helpers: content-utils.ts (pure, unit-tested), posts.ts (reads the posts collection)
 src/layouts/            BaseLayout.astro: <head>, header, footer around every page
-src/components/         Header, Menu, Footer, ProfileCard, CategoryRail, PostList, Prose, ...
+src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PostList, PostTopics, Prose, ...
                         ThemeToggle.tsx is the only React component (the dark mode button)
-src/pages/              one file per URL: index, about, privacy, posts/, categories/, tags/, search, 404
+src/pages/              one file per URL: index, about, privacy, search, 404. posts/[slug].astro is one post,
+                        posts/[...filter].astro is every list of posts
 src/styles/global.css   Tailwind entry and a few custom rules
 src/assets/             icons (svg) and the profile image, imported by components
 public/                 copied as-is to the site root (favicons)
-tests/                  unit tests and build tests (they read the HTML in dist/)
+tests/                  unit tests and build tests (they read the HTML in dist/ and dist-fixtures/)
+tests/fixtures/         example posts for the tests. Built into dist-fixtures/, never deployed
 ```
 
 ## Add a post
@@ -35,14 +37,31 @@ title: 'My post'              # required
 date: 2026-10-29              # required, YYYY-MM-DD only (no time)
 description: 'One sentence.'  # optional, shown in the list
 draft: false                  # optional, default false. true = never published
-categories: ['Notes']         # optional, default []
-tags: ['astro']               # optional, default []
+category: 'AI'                # optional, one of CATEGORIES in src/config.ts
+tags: ['astro', 'NLP']        # optional, any names you like
 ---
 
 Write Markdown here.
 ```
 
-A wrong or missing field makes the build fail with a message naming the file. Write `date` as `YYYY-MM-DD` only: a time plus an offset can render as the previous day, so the schema rejects it. Posts dated in the future are hidden from the production build (like Hugo), and still show in the dev server.
+A wrong, missing or unknown field makes the build fail with a message naming the file. Write `date` as `YYYY-MM-DD` only: a time plus an offset can render as the previous day, so the schema rejects it. Posts dated in the future are hidden from the production build (like Hugo), and still show in the dev server.
+
+## Categories and tags
+
+A **category** is a big bucket. A post has at most one, and it must be in the `CATEGORIES` list in `src/config.ts`. To add a category, add its name there.
+
+A **tag** is a detail. A post can have any number, and tags are shared by all categories. `NLP` and `nlp` count as the same tag.
+
+Each list of posts is its own page, built only if it has posts:
+
+| URL | Shows |
+| --- | --- |
+| `/posts/` | all posts |
+| `/posts/categories/ai/` | posts in AI |
+| `/posts/tags/nlp/` | posts tagged nlp |
+| `/posts/categories/ai/tags/nlp/` | posts in AI that are tagged nlp |
+
+`postsUrl()` in `src/lib/content-utils.ts` is the one place that builds these URLs. The choices in the right column (`TopicFilter.astro`) are plain links, so filtering needs no JavaScript.
 
 ## Develop
 
@@ -53,7 +72,7 @@ npx astro dev status         # is it running, and on which URL
 npx astro dev logs           # see its output
 npx astro dev stop           # stop it
 npm test                 # unit tests, then build + HTML tests
-npm run check            # astro check: types and Astro errors
+npm run check            # astro check: types and Astro errors (stop the dev server first)
 npm run build            # production build into dist/
 ```
 
@@ -89,7 +108,7 @@ Right now there are four:
 | `src/i18n/ui.ts` | Add `zh-cn` strings and an `i18n` block in `astro.config.mjs` | https://docs.astro.build/en/guides/internationalization/ |
 | `src/components/Header.astro` | Language switcher (needs the same i18n block) | https://docs.astro.build/en/guides/internationalization/ |
 | `src/pages/search.astro` | Make search work (JSON endpoint + Fuse.js island, or Pagefind) | https://docs.astro.build/en/guides/endpoints/ and https://pagefind.app/ |
-| `src/pages/posts/index.astro` | Split the post list into pages with `paginate()` | https://docs.astro.build/en/guides/routing/ (section "Pagination") |
+| `src/pages/posts/[...filter].astro` | Split the post list into pages with `paginate()` | https://docs.astro.build/en/guides/routing/ (section "Pagination") |
 
 ## Adding server features later
 

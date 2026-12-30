@@ -4,17 +4,19 @@ import '../styles/global.css';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import ProfileCard from '@components/ProfileCard.astro';
-import CategoryRail from '@components/CategoryRail.astro';
+import TopicFilter from '@components/TopicFilter.astro';
 import { SITE } from '@config';
+import type { PostFilter } from '@lib/content-utils';
 
 interface Props {
   title?: string; // omitted on the home page
   description?: string;
-  rail?: 'profile' | 'categories' | 'none';
+  rail?: 'profile' | 'topics' | 'none';
+  filter?: PostFilter; // with rail="topics": what is selected. Left out on a post's own page.
   sourcePath?: string; // repo-relative content file, passed on to the footer's Source link
   noCanonical?: boolean; // the 404 page is served at any URL, so a canonical link would be wrong
 }
-const { title, description = SITE.description, rail = 'profile', sourcePath, noCanonical = false } = Astro.props;
+const { title, description = SITE.description, rail = 'profile', filter, sourcePath, noCanonical = false } = Astro.props;
 
 const pageTitle = title ? `${title} :: ${SITE.title}` : SITE.title;
 // Astro.site comes from `site` in astro.config.mjs; needed to build absolute URLs.
@@ -61,8 +63,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               <slot />
             </div>
             <aside class="hidden lg:block">
-              <div class="sticky top-24">
-                {rail === 'categories' ? <CategoryRail /> : <ProfileCard />}
+              {/* The max height lets a long list of tags scroll by itself instead of running off the screen.
+                  The last two classes keep its scrollbar thin, and dark in dark mode. */}
+              <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 [scrollbar-width:thin] dark:[color-scheme:dark]">
+                {rail === 'topics' ? <TopicFilter filter={filter} /> : <ProfileCard />}
               </div>
             </aside>
           </div>

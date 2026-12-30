@@ -62,6 +62,60 @@ test('combinations without posts and the old URLs are not built', () => {
   assert.throws(() => fixture('tags/'), /Missing build output/);
 });
 
+const rail = (path) => between(fixture(path), '<aside', '</aside>');
+const selected = (html) => linksIn((html.match(/<a\b[^>]*aria-current="true"[^>]*>[\s\S]*?<\/a>/g) ?? []).join(''));
+
+test('rail on /posts/ lists all categories and tags with counts', () => {
+  assert.deepEqual(linksIn(rail('posts/')), [
+    '/posts/ All 4',
+    '/posts/categories/ai/ AI 2',
+    '/posts/categories/projects/ Projects 1',
+    '/posts/tags/nlp/ NLP 2',
+    '/posts/tags/python/ python 2',
+    '/posts/tags/cplusplus/ C++ 1',
+    '/posts/tags/数据/ 数据 1',
+  ]);
+  assert.deepEqual(selected(rail('posts/')), ['/posts/ All 4']);
+});
+
+test('picking a category narrows the tags; picking a tag keeps the category', () => {
+  assert.deepEqual(linksIn(rail('posts/categories/ai/')), [
+    '/posts/ All 4',
+    '/posts/categories/ai/ AI 2',
+    '/posts/categories/projects/ Projects 1',
+    '/posts/categories/ai/tags/nlp/ NLP 2',
+    '/posts/categories/ai/tags/python/ python 1',
+  ]);
+  assert.deepEqual(selected(rail('posts/categories/ai/')), ['/posts/categories/ai/ AI 2']);
+});
+
+test('the selected tag links to the page without it', () => {
+  assert.deepEqual(selected(rail('posts/categories/ai/tags/nlp/')), ['/posts/categories/ai/ AI 2', '/posts/categories/ai/ NLP 2']);
+  assert.deepEqual(selected(rail('posts/tags/nlp/')), ['/posts/ NLP 2']);
+});
+
+test('a post page shows the full rail with nothing selected', () => {
+  assert.deepEqual(linksIn(rail('posts/rag-notes/')), linksIn(rail('posts/')));
+  assert.deepEqual(selected(rail('posts/rag-notes/')), []);
+});
+
+test('phones get the same choices in a closed section above the list', () => {
+  const html = fixture('posts/categories/ai/tags/nlp/');
+  const details = between(html, '<details', '</details>');
+  assert.doesNotMatch(details, /<details[^>]*\sopen/);
+  assert.match(details, /<details[^>]*class="[^"]*lg:hidden/);
+  assert.match(between(details, '<summary', '</summary>'), /Filter: AI, NLP/);
+  assert.match(between(fixture('posts/'), '<summary', '</summary>'), /Filter: All/);
+  assert.deepEqual(linksIn(details), linksIn(rail('posts/categories/ai/tags/nlp/')));
+  assert.ok(html.indexOf('<details') < html.indexOf('<ul id="posts"'));
+  assert.doesNotMatch(fixture('posts/rag-notes/'), /<details/);
+});
+
+test('list pages load no script beyond what the privacy page loads', () => {
+  const scripts = (html) => (html.match(/<script\b/g) ?? []).length;
+  assert.equal(scripts(fixture('posts/')), scripts(fixture('privacy/')));
+});
+
 // Runs after both builds. These stop while reading the posts, so nothing is written to disk.
 function failedBuild(dir) {
   const run = spawnSync('npx', ['astro', 'build', '--outDir', 'dist-fixtures/bad'], {

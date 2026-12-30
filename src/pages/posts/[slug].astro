@@ -22,7 +22,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description} rail="categories" sourcePath={post.filePath}>
+<BaseLayout title={post.data.title} description={post.data.description} rail="topics" sourcePath={post.filePath}>
   <article>
     <PageHeading title={post.data.title} description={post.data.description} />
 

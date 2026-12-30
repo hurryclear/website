@@ -2,6 +2,7 @@
 // The post list, newest first: /posts/ and every way to narrow it by category and tag.
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PostList from '@components/PostList.astro';
+import TopicFilter from '@components/TopicFilter.astro';
 import { getPublishedPosts, getTopics } from '@lib/posts';
 import { listFilters, matchesFilter, postsUrl } from '@lib/content-utils';
 import { t } from '../../i18n/ui';
@@ -34,8 +35,20 @@ const selectedNames = [
 const title = selectedNames.join(', ') || t('posts.title');
 ---
 
-<BaseLayout title={title} rail="categories">
+<BaseLayout title={title} rail="topics" filter={filter}>
   {/* No visible heading, so the page starts with the first post. Screen readers still get one. */}
   <h1 class="sr-only">{title}</h1>
+
+  {/* Phones and tablets: the right column is hidden below lg, so the same choices go above the list.
+      <details> opens and closes by itself, without JavaScript. */}
+  <details class="lg:hidden mb-8 rounded-lg border border-slate-200 dark:border-gray-800">
+    <summary class="cursor-pointer px-4 py-2 text-sm font-medium hover:text-emerald-600">
+      {t('filter.title')}: {selectedNames.join(', ') || t('filter.all')}
+    </summary>
+    <div class="px-4 pb-4 pt-2">
+      <TopicFilter filter={filter} />
+    </div>
+  </details>
+
   <PostList posts={posts} />
 </BaseLayout>

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { readPage } from './helpers.mjs';
+import { between, linksIn, readPage } from './helpers.mjs';
 
 test('home page builds and links a stylesheet containing prose and dark styles', () => {
   const html = readPage('');
@@ -93,6 +93,14 @@ test('posts list shows hello world with formatted date', () => {
   assert.match(html, /href="\/posts\/hello-world\/"[^>]*>\s*Hello World/);
   assert.match(html, /<time datetime="2026-08-27">Aug 27, 2026<\/time>/);
   assert.match(html, /<a[^>]+href="\/posts\/"[^>]+aria-current="page"/);
+});
+
+// TODO(hur): delete this test once a real post has a category or tag. It describes the site before that.
+test('posts page without any categories or tags', () => {
+  const html = readPage('posts/');
+  assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 1']);
+  assert.doesNotMatch(between(html, '<aside', '</aside>'), />Tags</);
+  assert.doesNotMatch(between(html, '<ul id="posts"', '</ul>'), /·/);
 });
 
 test('single post', () => {

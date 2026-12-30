@@ -1,0 +1,78 @@
+---
+// Lets the reader narrow the post list by category and tag. Every choice is a plain link to a page
+// that is already built, so this needs no JavaScript.
+// Used in the right column (BaseLayout, rail="topics") and in the phone version in [...filter].astro.
+import { postsUrl, type PostFilter } from '@lib/content-utils';
+import { getTopics } from '@lib/posts';
+import { t } from '../i18n/ui';
+
+interface Props {
+  filter?: PostFilter; // {} = "All" is selected; left out = nothing is selected (a post's own page)
+}
+const { filter } = Astro.props;
+const { total, categories, tags } = await getTopics(filter);
+
+type TopicLink = { name: string; count: number; href: string; selected: boolean; title?: string };
+
+const categoryLinks: TopicLink[] = [
+  {
+    name: t('filter.all'),
+    count: total,
+    href: postsUrl({}),
+    selected: filter !== undefined && !filter.category && !filter.tag,
+  },
+  // Only the category goes into the URL, so picking one clears the selected tag.
+  ...categories.map(({ name, count, slug }) => ({
+    name,
+    count,
+    href: postsUrl({ category: slug }),
+    selected: slug === filter?.category,
+  })),
+];
+
+const tagLinks: TopicLink[] = tags.map(({ name, count, slug }) => {
+  const selected = slug === filter?.tag;
+  return {
+    name,
+    count,
+    // A tag keeps the selected category. The selected tag links to the page without it, which clears it.
+    href: postsUrl({ category: filter?.category, tag: selected ? undefined : slug }),
+    selected,
+    title: selected ? t('filter.clearTag') : undefined,
+  };
+});
+
+const sections = [
+  { heading: t('rail.categories'), links: categoryLinks },
+  { heading: t('rail.tags'), links: tagLinks },
+].filter((section) => section.links.length > 0);
+---
+
+<div class="flex flex-col gap-y-6 text-sm">
+  {
+    sections.map((section) => (
+      <section class="flex flex-col gap-y-2">
+        <h2 class="font-semibold uppercase tracking-wide text-xs text-slate-500 dark:text-slate-400">{section.heading}</h2>
+        <ul class="flex flex-col gap-y-1">
+          {section.links.map((link) => (
+            <li>
+              {/* aria-current is "true", not "page", because the selected tag links to a different page. */}
+              <a
+                href={link.href}
+                title={link.title}
+                aria-current={link.selected ? 'true' : undefined}
+                class:list={[
+                  'flex items-center justify-between gap-x-2 hover:text-emerald-600',
+                  link.selected ? 'font-medium text-emerald-600' : 'text-slate-600 dark:text-slate-300',
+                ]}
+              >
+                <span class="min-w-0 break-words">{link.name}</span>
+                <span class="text-slate-400 dark:text-slate-500">{link.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

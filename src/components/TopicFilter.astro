@@ -56,13 +56,14 @@ const sections = [
         <ul class="flex flex-col gap-y-1">
           {section.links.map((link) => (
             <li>
-              {/* aria-current is "true", not "page", because the selected tag links to a different page. */}
+              {/* py-2 makes the links easier to tap on phones; the right column (lg and up) stays compact.
+                  aria-current is "true", not "page", because the selected tag links to a different page. */}
               <a
                 href={link.href}
                 title={link.title}
                 aria-current={link.selected ? 'true' : undefined}
                 class:list={[
-                  'flex items-center justify-between gap-x-2 hover:text-emerald-600',
+                  'flex items-center justify-between gap-x-2 py-2 lg:py-0 hover:text-emerald-600',
                   link.selected ? 'font-medium text-emerald-600' : 'text-slate-600 dark:text-slate-300',
                 ]}
               >

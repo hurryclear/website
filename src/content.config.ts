@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORIES } from './config';
+import { slugifyTerm } from './lib/content-utils';
 
 // Blog posts: src/content/posts/*.md, entry id = file name without extension.
 const posts = defineCollection({
@@ -19,7 +20,12 @@ const posts = defineCollection({
     description: z.string().optional(),
     draft: z.boolean().default(false),
     category: z.enum(CATEGORIES).optional(),
-    tags: z.array(z.string()).default([]),
+    // A tag's URL is made from its letters and numbers, so a tag like '🚀' would have no page.
+    tags: z.array(
+      z.string().refine((name) => slugifyTerm(name) !== '', {
+        message: 'a tag needs at least one letter or number',
+      }),
+    ).default([]),
   }),
 });
 

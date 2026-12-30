@@ -64,8 +64,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </div>
             <aside class="hidden lg:block">
               {/* The max height lets a long list of tags scroll by itself instead of running off the screen.
-                  The last two classes keep its scrollbar thin, and dark in dark mode. */}
-              <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 [scrollbar-width:thin] dark:[color-scheme:dark]">
+                  The last two classes keep its scrollbar thin, and dark in dark mode.
+                  -ml-2 pl-2 leaves room on the left, so the outline of a focused link isn't cut off. */}
+              <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto -ml-2 pl-2 pr-2 [scrollbar-width:thin] dark:[color-scheme:dark]">
                 {rail === 'topics' ? <TopicFilter filter={filter} /> : <ProfileCard />}
               </div>
             </aside>

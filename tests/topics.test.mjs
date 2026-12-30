@@ -141,6 +141,12 @@ test('a build never contains posts from an earlier build', () => {
   assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 0']);
 });
 
+test('a tag without letters or numbers stops the build and says why', () => {
+  const run = build('symbol-tag');
+  assert.notEqual(run.status, 0);
+  assert.match(run.stdout + run.stderr, /tags\.1: a tag needs at least one letter or number/);
+});
+
 test('an unknown category or field stops the build and names it', () => {
   const unknown = build('unknown-category');
   assert.notEqual(unknown.status, 0);

@@ -2,7 +2,10 @@
 // Relative import with .ts extension because Node doesn't resolve tsconfig aliases.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDate, isoDate, slugifyTerm, countTerms, isPublished } from '../src/lib/content-utils.ts';
+import {
+  formatDate, isoDate, slugifyTerm, countTerms, isPublished,
+  uniqueTerms, postsUrl, matchesFilter, listFilters,
+} from '../src/lib/content-utils.ts';
 
 test('formatDate is timezone-proof', () => {
   assert.equal(formatDate(new Date('2026-08-27')), 'Aug 27, 2026');
@@ -43,4 +46,39 @@ test('isPublished hides future posts in production but shows them in dev', () =>
   assert.equal(isPublished(future, true, now), false);
   assert.equal(isPublished(future, false, now), true);
   assert.equal(isPublished(past, true, now), true);
+});
+test('uniqueTerms keeps order, merges case variants, drops empty slugs', () => {
+  assert.deepEqual(uniqueTerms(['NLP', 'python', 'nlp', '!!!']), [
+    { name: 'NLP', slug: 'nlp' },
+    { name: 'python', slug: 'python' },
+  ]);
+});
+test('postsUrl follows one rule', () => {
+  assert.equal(postsUrl({}), '/posts/');
+  assert.equal(postsUrl({ category: 'ai' }), '/posts/categories/ai/');
+  assert.equal(postsUrl({ tag: 'nlp' }), '/posts/tags/nlp/');
+  assert.equal(postsUrl({ category: 'ai', tag: 'nlp' }), '/posts/categories/ai/tags/nlp/');
+});
+test('matchesFilter needs every selected part to match', () => {
+  const post = { category: 'AI', tags: ['NLP'] };
+  assert.equal(matchesFilter(post, {}), true);
+  assert.equal(matchesFilter(post, { category: 'ai', tag: 'nlp' }), true);
+  assert.equal(matchesFilter(post, { category: 'projects', tag: 'nlp' }), false);
+  assert.equal(matchesFilter(post, { category: 'ai', tag: 'python' }), false);
+  assert.equal(matchesFilter({ tags: [] }, { category: 'ai' }), false);
+});
+test('listFilters returns each combination that has posts, once', () => {
+  const urls = listFilters([
+    { category: 'AI', tags: ['NLP', 'nlp'] },
+    { category: 'AI', tags: ['nlp'] },
+    { tags: ['python'] },
+  ]).map(postsUrl);
+  assert.deepEqual(urls.sort(), [
+    '/posts/',
+    '/posts/categories/ai/',
+    '/posts/categories/ai/tags/nlp/',
+    '/posts/tags/nlp/',
+    '/posts/tags/python/',
+  ]);
+  assert.deepEqual(listFilters([]), [{}]); // /posts/ exists even with no posts
 });

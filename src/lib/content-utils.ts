@@ -1,4 +1,4 @@
-// Pure helpers for dates, taxonomy terms and draft filtering. Used by pages and src/lib/posts.ts.
+// Pure helpers for dates, categories/tags, list URLs and draft filtering. Used by pages and src/lib/posts.ts.
 // No Astro imports on purpose, so Node can unit-test this file directly (tests/content-utils.test.ts).
 
 // UTC so a date like 2026-08-27 never shifts a day depending on the build machine's timezone.
@@ -30,23 +30,67 @@ export function slugifyTerm(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Names with their slugs, in the order written. "NLP" and "nlp" are one term: the first spelling wins. */
+export function uniqueTerms(names: string[]): { name: string; slug: string }[] {
+  const bySlug = new Map<string, string>();
+  for (const name of names) {
+    const slug = slugifyTerm(name);
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, name);
+  }
+  return [...bySlug].map(([slug, name]) => ({ name, slug }));
+}
+
 export type TermCount = { name: string; slug: string; count: number };
 
 /** Takes one list of term names per post. Groups by slug; a post counts once per term. */
 export function countTerms(names: string[][]): TermCount[] {
   const bySlug = new Map<string, TermCount>();
   for (const postNames of names) {
-    const seen = new Set<string>();
-    for (const name of postNames) {
-      const slug = slugifyTerm(name);
-      if (!slug || seen.has(slug)) continue;
-      seen.add(slug);
+    for (const { name, slug } of uniqueTerms(postNames)) {
       const existing = bySlug.get(slug);
       if (existing) existing.count++;
       else bySlug.set(slug, { name, slug, count: 1 });
     }
   }
   return [...bySlug.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en'));
+}
+
+/** The names a post carries, as written in its Markdown file. */
+export type PostTopics = { category?: string; tags: string[] };
+
+/** What the reader selected, as slugs. {} means "all posts". */
+export type PostFilter = { category?: string; tag?: string };
+
+/** The one rule for list URLs: /posts/, then an optional category, then an optional tag. */
+export function postsUrl({ category, tag }: PostFilter): string {
+  let url = '/posts/';
+  if (category) url += `categories/${category}/`;
+  if (tag) url += `tags/${tag}/`;
+  return url;
+}
+
+/** True if the post has the selected category (if any) and the selected tag (if any). */
+export function matchesFilter(post: PostTopics, { category, tag }: PostFilter): boolean {
+  if (category && slugifyTerm(post.category ?? '') !== category) return false;
+  if (tag && !post.tags.some((name) => slugifyTerm(name) === tag)) return false;
+  return true;
+}
+
+/** Every filter that finds at least one post, plus {} for /posts/ itself. One page is built for each. */
+export function listFilters(posts: PostTopics[]): PostFilter[] {
+  const byUrl = new Map<string, PostFilter>();
+  const add = (filter: PostFilter) => byUrl.set(postsUrl(filter), filter); // same URL = same page
+
+  add({});
+  for (const post of posts) {
+    const category = slugifyTerm(post.category ?? '');
+    if (category) add({ category });
+    for (const { slug: tag } of uniqueTerms(post.tags)) {
+      add({ tag });
+      if (category) add({ category, tag });
+    }
+  }
+  return [...byUrl.values()];
 }
 
 /** Drafts and future-dated posts show in `astro dev` but are hidden from the production build. */

@@ -9,10 +9,11 @@ Astro turns files into pages. A `.astro` file has a code fence (`---`) at the to
 ```
 astro.config.mjs        site URL, React integration, Tailwind plugin
 wrangler.jsonc          Cloudflare config: serve ./dist
-src/config.ts           site name, nav links, social links (the old hugo.yaml params), post categories
-src/content.config.ts   the shape (schema) of posts and pages
+src/config.ts           site name, nav links, post categories
+src/content.config.ts   the shape (schema) of posts, pages and the profile
 src/content/posts/      one .md file per blog post
 src/content/pages/      text for home, about, privacy
+src/content/profile/    the profile on the home page: name, bio, photo, links
 src/i18n/ui.ts          UI strings and the t() lookup
 src/lib/                helpers: content-utils.ts (pure, unit-tested), posts.ts (reads the posts collection)
 src/layouts/            BaseLayout.astro: <head>, header, footer around every page
@@ -22,7 +23,7 @@ src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PhoneFil
 src/pages/              one file per URL: index, about, privacy, search, 404. posts/[slug].astro is one post,
                         posts/[...filter].astro is every list of posts
 src/styles/global.css   Tailwind entry and a few custom rules
-src/assets/             icons (svg) and the profile image, imported by components
+src/assets/             icons (svg), imported by components
 public/                 copied as-is to the site root (favicons)
 tests/                  unit tests and build tests (they read the HTML in dist/ and dist-fixtures/)
 tests/fixtures/         example posts for the tests. Built into dist-fixtures/, never deployed
@@ -59,6 +60,10 @@ The home page (`src/pages/index.astro`) shows the introduction from `home.md`, t
 Both parts are newest first. Pinning changes nothing on the pages under `/posts/`.
 
 The menu has no Posts link for now, because the home page lists everything. `/posts/` still works. To bring it back into the menu, add `{ label: 'Posts', href: '/posts/' }` to `MAIN_NAV` in `src/config.ts`.
+
+## Edit the profile
+
+The profile on the home page is `src/content/profile/profile.md`. The text under the second `---` is the bio. To change the photo, replace `photo.png` in the same folder. For a new link, `icon` is a file name (without `.svg`) from `src/assets/icons/`, and it must be in `ICON_NAMES` in `src/config.ts`.
 
 ## Embed a demo in a post
 

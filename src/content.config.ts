@@ -3,7 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { CATEGORIES } from './config';
+import { CATEGORIES, ICON_NAMES } from './config';
 import { slugifyTerm } from './lib/content-utils';
 
 // Blog posts: src/content/posts/*.md, entry id = file name without extension.
@@ -41,4 +41,20 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+// The profile on the home page: src/content/profile/profile.md. The Markdown text is the bio.
+const profile = defineCollection({
+  loader: glob({ pattern: 'profile.md', base: './src/content/profile' }),
+  schema: ({ image }) => z.strictObject({
+    name: z.string(),
+    photo: image(), // a path relative to the Markdown file
+    links: z.array(
+      z.strictObject({
+        title: z.string(), // shown when the mouse is over the icon
+        icon: z.enum(ICON_NAMES),
+        url: z.url(),
+      }),
+    ).default([]),
+  }),
+});
+
+export const collections = { posts, pages, profile };

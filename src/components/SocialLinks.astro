@@ -1,13 +1,18 @@
 ---
 // Row of icon links to GitHub, LinkedIn etc. Used in the profile card.
-// The list lives in SOCIAL_LINKS in src/config.ts.
-import { SOCIAL_LINKS } from '@config';
+// The list lives in src/content/profile/profile.md.
+import type { CollectionEntry } from 'astro:content';
 import Icon from '@components/Icon.astro';
+
+interface Props {
+  links: CollectionEntry<'profile'>['data']['links'];
+}
+const { links } = Astro.props;
 ---
 
 {
-  SOCIAL_LINKS.map((link) => (
-    <a href={link.href} target="_blank" rel="noopener" title={link.title} class="mr-3 hover:text-emerald-600">
+  links.map((link) => (
+    <a href={link.url} target="_blank" rel="noopener" title={link.title} class="mr-3 hover:text-emerald-600">
       <span class="sr-only">{link.title}</span>
       <Icon name={link.icon} class="inline-block h-6 w-6" />
     </a>

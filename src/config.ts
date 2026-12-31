@@ -1,15 +1,17 @@
-// Site-wide constants: title, bio, navigation and social links. Used by layouts, header, footer and profile card.
+// Site-wide constants: title, navigation, categories. Used by layouts, header and footer.
+// The profile on the home page is content: edit it in src/content/profile/profile.md.
 
 // Must match the file names (without .svg) in src/assets/icons/.
-export type IconName =
-  | 'search' | 'brand-github' | 'brand-linkedin' | 'menu-2' | 'chevron-right' | 'hash'
-  | 'category-2' | 'brightness-down' | 'moon-stars' | 'language' | 'calendar';
+export const ICON_NAMES = [
+  'search', 'brand-github', 'brand-linkedin', 'menu-2', 'chevron-right', 'hash',
+  'category-2', 'brightness-down', 'moon-stars', 'language', 'calendar',
+] as const;
+export type IconName = (typeof ICON_NAMES)[number];
 
 export const SITE = {
   title: 'Hur Jiang',
   description: 'personal site',
-  author: { name: 'Hur Jiang', email: 'hurjiangde@gmail.com' },
-  bio: 'Data Engineer & Software Developer @Webis Group // Recent CS graduate passionate about data mining, software development, and NLP research',
+  author: { email: 'hurjiangde@gmail.com' },
   repoUrl: 'https://github.com/hurryclear/website',
   repoBranch: 'main',
 };
@@ -32,9 +34,4 @@ export const MAIN_NAV: { label: string; href: string }[] = [
 // The "Source" link is computed in the Footer from SITE.repoUrl.
 export const FOOTER_NAV: { label: string; href: string }[] = [
   { label: 'Privacy', href: '/privacy/' },
-];
-
-export const SOCIAL_LINKS: { title: string; icon: IconName; href: string }[] = [
-  { title: 'GitHub', icon: 'brand-github', href: 'https://github.com/hurryclear' },
-  { title: 'LinkedIn', icon: 'brand-linkedin', href: 'https://www.linkedin.com/in/hurryclear/' },
 ];

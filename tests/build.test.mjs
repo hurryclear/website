@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { readPage } from './helpers.mjs';
+import { between, readPage } from './helpers.mjs';
 
 test('home page builds and links a stylesheet containing prose and dark styles', () => {
   const html = readPage('');
@@ -82,8 +82,10 @@ test('home renders essay and profile rail', () => {
   // Astro puts src before class, so match the tag and check both attributes inside it.
   const img = html.match(/<img[^>]*class="[^"]*profile-avatar[^"]*"[^>]*>/)?.[0] ?? '';
   assert.match(img, /src="[^"]+\.webp"/);
-  assert.match(html, /Data Engineer &amp; Software Developer/);
-  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/hurryclear\/"/);
+  // Name, bio and links come from profile.md. Only check that they are there, so editing them never breaks this test.
+  const rail = between(html, '<aside', '</aside>');
+  assert.match(rail, /<h2[^>]*>[^<]+<\/h2>\s*<div[^>]*>\s*<p>[^<]+/);
+  assert.match(rail, /<a href="https:[^"]+" target="_blank"/);
   assert.match(html, /href="\/about\/"[^>]*>\s*More about me/);
 });
 

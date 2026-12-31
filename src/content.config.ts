@@ -19,6 +19,7 @@ const posts = defineCollection({
     }),
     description: z.string().optional(),
     draft: z.boolean().default(false),
+    pinned: z.boolean().default(false), // shown with its description at the top of the home page's list
     category: z.enum(CATEGORIES).optional(),
     // A tag's URL is made from its letters and numbers, so a tag like '🚀' would have no page.
     tags: z.array(

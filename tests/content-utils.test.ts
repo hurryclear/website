@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatDate, isoDate, slugifyTerm, countTerms, isPublished,
-  uniqueTerms, postsUrl, matchesFilter, listFilters,
+  uniqueTerms, postsUrl, matchesFilter, listFilters, splitPinned,
 } from '../src/lib/content-utils.ts';
 
 test('formatDate is timezone-proof', () => {
@@ -81,4 +81,20 @@ test('listFilters returns each combination that has posts, once', () => {
     '/posts/tags/python/',
   ]);
   assert.deepEqual(listFilters([]), [{}]); // /posts/ exists even with no posts
+});
+// "a*" means post "a" is pinned. Returns the ids in each list, e.g. ['a', 'b c'].
+function split(ids: string, max: number) {
+  const posts = ids.split(' ').map((id) => ({ id: id[0], data: { pinned: id.endsWith('*') } }));
+  const { pinned, others } = splitPinned(posts, max);
+  return [pinned, others].map((list) => list.map((post) => post.id).join(' '));
+}
+test('splitPinned keeps the order in both lists', () => {
+  assert.deepEqual(split('a b* c d*', 5), ['b d', 'a c']);
+});
+test('splitPinned: pinned posts over the limit stay in the other list, in date order', () => {
+  assert.deepEqual(split('a* b* c* d* e* f g* h', 5), ['a b c d e', 'f g h']);
+});
+test('splitPinned: nothing pinned, everything pinned', () => {
+  assert.deepEqual(split('a b', 5), ['', 'a b']);
+  assert.deepEqual(split('a* b*', 5), ['a b', '']);
 });

@@ -19,6 +19,10 @@ export const SITE = {
 // src/content.config.ts checks posts against this list, so a misspelled category stops the build.
 export const CATEGORIES = ['AI', 'Projects'] as const;
 
+// How many pinned posts (`pinned: true` in the Markdown file) the home page shows with a description.
+// If more are pinned, the newest ones win and the others go to the compact list.
+export const MAX_PINNED = 5;
+
 export const MAIN_NAV: { label: string; href: string }[] = [
   { label: 'Home', href: '/' },
   { label: 'Posts', href: '/posts/' },

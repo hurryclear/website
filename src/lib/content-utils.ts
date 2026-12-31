@@ -93,6 +93,18 @@ export function listFilters(posts: PostTopics[]): PostFilter[] {
   return [...byUrl.values()];
 }
 
+/**
+ * Splits the posts into the pinned ones and all others. Both lists keep the order of `posts`.
+ * Only the first `max` pinned posts count as pinned; the rest go to `others`, so no post is lost.
+ */
+export function splitPinned<T extends { data: { pinned: boolean } }>(
+  posts: T[],
+  max: number,
+): { pinned: T[]; others: T[] } {
+  const pinned = posts.filter((post) => post.data.pinned).slice(0, max);
+  return { pinned, others: posts.filter((post) => !pinned.includes(post)) };
+}
+
 /** Drafts and future-dated posts show in `astro dev` but are hidden from the production build. */
 export function isPublished(
   entry: { data: { draft: boolean; date: Date } },

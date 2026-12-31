@@ -10,7 +10,7 @@ I started writing because I was tired of talking to artificial intelligence inst
 
 ## What you'll find
 
-- [Posts](https://hurryclear.com/posts/): notes on what I'm learning and working on
+- [Posts](https://hurryclear.com/): notes on what I'm learning and working on
 - [About](https://hurryclear.com/about/): education, experience and projects
 
 The site is still under construction, so expect things to change.

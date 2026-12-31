@@ -68,6 +68,13 @@ test('home nav item is current on home', () => {
   assert.match(readPage(''), /<a[^>]+href="\/"[^>]+aria-current="page"/);
 });
 
+test('the Posts page is not linked, but still built', () => {
+  for (const path of ['', 'about/', 'posts/', 'posts/hello-world/']) {
+    assert.doesNotMatch(readPage(path), /href="\/posts\/"/, path);
+  }
+  assert.match(readPage(''), /href="\/posts\/hello-world\/"[^>]*>\s*Hello World/);
+});
+
 test('home renders essay and profile rail', () => {
   const html = readPage('');
   assert.match(html, /I start the blog because I’?'?m tired/);
@@ -92,7 +99,6 @@ test('posts list shows hello world with formatted date', () => {
   assert.match(html, /<title>Posts :: Hur Jiang<\/title>/);
   assert.match(html, /href="\/posts\/hello-world\/"[^>]*>\s*Hello World/);
   assert.match(html, /<time datetime="2026-08-27">Aug 27, 2026<\/time>/);
-  assert.match(html, /<a[^>]+href="\/posts\/"[^>]+aria-current="page"/);
 });
 
 test('single post', () => {
@@ -100,7 +106,6 @@ test('single post', () => {
   assert.match(html, /<title>Hello World :: Hur Jiang<\/title>/);
   assert.match(html, /First post on the new site\./);
   assert.match(html, /This is the first post\./);
-  assert.match(html, /<a[^>]+href="\/posts\/"[^>]+aria-current="page"/);
   assert.match(html, /blob\/main\/src\/content\/posts\/hello-world\.md/);
 });
 

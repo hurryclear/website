@@ -1,6 +1,8 @@
 ---
 title: 'My site'
 date: 2026-02-01
+description: 'How I built it.'
+pinned: true
 category: 'Projects'
 tags: ['python', '数据', 'C++']
 ---

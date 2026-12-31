@@ -11,7 +11,7 @@ import type { PostFilter } from '@lib/content-utils';
 interface Props {
   title?: string; // omitted on the home page
   description?: string;
-  rail?: 'profile' | 'topics' | 'none';
+  rail?: 'profile' | 'topics' | 'none'; // the right column; 'topics' = profile, then categories and tags
   filter?: PostFilter; // with rail="topics": what is selected. Left out on a post's own page.
   sourcePath?: string; // repo-relative content file, passed on to the footer's Source link
   noCanonical?: boolean; // the 404 page is served at any URL, so a canonical link would be wrong
@@ -67,7 +67,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
                   The last two classes keep its scrollbar thin, and dark in dark mode.
                   -ml-2 pl-2 leaves room on the left, so the outline of a focused link isn't cut off. */}
               <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto -ml-2 pl-2 pr-2 [scrollbar-width:thin] dark:[color-scheme:dark]">
-                {rail === 'topics' ? <TopicFilter filter={filter} /> : <ProfileCard />}
+                <ProfileCard />
+                {rail === 'topics' && (
+                  <div class="mt-8 border-t border-slate-200 dark:border-gray-800 pt-8">
+                    <TopicFilter filter={filter} />
+                  </div>
+                )}
               </div>
             </aside>
           </div>

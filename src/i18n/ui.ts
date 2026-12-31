@@ -9,6 +9,7 @@ export const ui = {
     'search.title': 'Search',
     'search.comingSoon': 'Search is coming soon.',
     'posts.title': 'Posts',
+    'home.morePosts': 'More posts',
     'rail.categories': 'Categories',
     'rail.tags': 'Tags',
     'filter.title': 'Filter',

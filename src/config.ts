@@ -25,7 +25,7 @@ export const MAX_PINNED = 5;
 
 export const MAIN_NAV: { label: string; href: string }[] = [
   { label: 'Home', href: '/' },
-  { label: 'Posts', href: '/posts/' },
+  // To bring the Posts page back into the menu, add: { label: 'Posts', href: '/posts/' },
   { label: 'About', href: '/about/' },
 ];
 

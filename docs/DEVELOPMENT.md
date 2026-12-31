@@ -16,7 +16,8 @@ src/content/pages/      text for home, about, privacy
 src/i18n/ui.ts          UI strings and the t() lookup
 src/lib/                helpers: content-utils.ts (pure, unit-tested), posts.ts (reads the posts collection)
 src/layouts/            BaseLayout.astro: <head>, header, footer around every page
-src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PostList, PostTopics, Prose, ...
+src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PhoneFilter, PostList,
+                        CompactPostList, PostTopics, Prose, ...
                         ThemeToggle.tsx is the only React component (the dark mode button)
 src/pages/              one file per URL: index, about, privacy, search, 404. posts/[slug].astro is one post,
                         posts/[...filter].astro is every list of posts
@@ -37,6 +38,7 @@ title: 'My post'              # required
 date: 2026-10-29              # required, YYYY-MM-DD only (no time)
 description: 'One sentence.'  # optional, shown in the list
 draft: false                  # optional, default false. true = never published
+pinned: false                 # optional, default false. true = shown with its description on the home page
 category: 'AI'                # optional, one of CATEGORIES in src/config.ts
 tags: ['astro', 'NLP']        # optional, any names you like
 ---
@@ -45,6 +47,17 @@ Write Markdown here.
 ```
 
 A wrong, missing or unknown field makes the build fail with a message naming the file. Write `date` as `YYYY-MM-DD` only: a time plus an offset can render as the previous day, so the schema rejects it. Posts dated in the future are hidden from the production build (like Hugo), and still show in the dev server.
+
+## Posts on the home page
+
+The home page (`src/pages/index.astro`) shows the introduction from `home.md`, then all posts:
+
+1. Posts with `pinned: true`, with their description. At most `MAX_PINNED` (5, in `src/config.ts`). If more are pinned, the newest ones win.
+2. All other posts, one line each.
+
+Both parts are newest first. Pinning changes nothing on the pages under `/posts/`.
+
+The menu has no Posts link for now, because the home page lists everything. `/posts/` still works. To bring it back into the menu, add `{ label: 'Posts', href: '/posts/' }` to `MAIN_NAV` in `src/config.ts`.
 
 ## Embed a demo in a post
 
@@ -73,7 +86,7 @@ Each list of posts is its own page, built only if it has posts:
 | `/posts/tags/nlp/` | posts tagged nlp |
 | `/posts/categories/ai/tags/nlp/` | posts in AI that are tagged nlp |
 
-`postsUrl()` in `src/lib/content-utils.ts` is the one place that builds these URLs. The choices in the right column (`TopicFilter.astro`) are plain links, so filtering needs no JavaScript.
+`postsUrl()` in `src/lib/content-utils.ts` is the one place that builds these URLs. The choices in the right column (`TopicFilter.astro`) are plain links, so filtering needs no JavaScript. "All" links to the home page.
 
 ## Develop
 

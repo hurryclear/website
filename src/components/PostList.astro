@@ -1,5 +1,6 @@
 ---
-// Divided list of posts (title, date, category, tags, description). Used by src/pages/posts/[...filter].astro.
+// Divided list of posts (title, date, category, tags, description). Used for the pinned posts
+// on the home page and by src/pages/posts/[...filter].astro.
 import type { CollectionEntry } from 'astro:content';
 import PostTopics from '@components/PostTopics.astro';
 import { formatDate, isoDate } from '@lib/content-utils';

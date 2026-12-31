@@ -1,0 +1,23 @@
+---
+// The category and tag choices for phones and tablets, where the right column is hidden (below lg).
+// Used above the posts on the home page and in src/pages/posts/[...filter].astro.
+import TopicFilter from '@components/TopicFilter.astro';
+import type { PostFilter } from '@lib/content-utils';
+import { t } from '../i18n/ui';
+
+interface Props {
+  filter: PostFilter;
+  label?: string; // what is selected, e.g. "AI, NLP". Left out = "All".
+}
+const { filter, label = t('filter.all') } = Astro.props;
+---
+
+{/* <details> opens and closes by itself, without JavaScript. */}
+<details class="lg:hidden mb-8 rounded-lg border border-slate-200 dark:border-gray-800">
+  <summary class="cursor-pointer px-4 py-2 text-sm font-medium hover:text-emerald-600">
+    {t('filter.title')}: {label}
+  </summary>
+  <div class="px-4 pb-4 pt-2">
+    <TopicFilter filter={filter} />
+  </div>
+</details>

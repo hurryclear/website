@@ -1,7 +1,7 @@
 ---
 // Lets the reader narrow the post list by category and tag. Every choice is a plain link to a page
 // that is already built, so this needs no JavaScript.
-// Used in the right column (BaseLayout, rail="topics") and in the phone version in [...filter].astro.
+// Used in the right column (BaseLayout, rail="topics") and in the phone version (PhoneFilter).
 import { postsUrl, type PostFilter } from '@lib/content-utils';
 import { getTopics } from '@lib/posts';
 import { t } from '../i18n/ui';
@@ -12,20 +12,23 @@ interface Props {
 const { filter } = Astro.props;
 const { total, categories, tags } = await getTopics(filter);
 
+// The home page lists all posts, so a choice that selects nothing goes there instead of to /posts/.
+const linkTo = (choice: PostFilter) => (choice.category || choice.tag ? postsUrl(choice) : '/');
+
 type TopicLink = { name: string; count: number; href: string; selected: boolean; title?: string };
 
 const categoryLinks: TopicLink[] = [
   {
     name: t('filter.all'),
     count: total,
-    href: postsUrl({}),
+    href: linkTo({}),
     selected: filter !== undefined && !filter.category && !filter.tag,
   },
   // Only the category goes into the URL, so picking one clears the selected tag.
   ...categories.map(({ name, count, slug }) => ({
     name,
     count,
-    href: postsUrl({ category: slug }),
+    href: linkTo({ category: slug }),
     selected: slug === filter?.category,
   })),
 ];
@@ -36,7 +39,7 @@ const tagLinks: TopicLink[] = tags.map(({ name, count, slug }) => {
     name,
     count,
     // A tag keeps the selected category. The selected tag links to the page without it, which clears it.
-    href: postsUrl({ category: filter?.category, tag: selected ? undefined : slug }),
+    href: linkTo({ category: filter?.category, tag: selected ? undefined : slug }),
     selected,
     title: selected ? t('filter.clearTag') : undefined,
   };

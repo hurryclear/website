@@ -62,12 +62,15 @@ test('combinations without posts and the old URLs are not built', () => {
   assert.throws(() => fixture('tags/'), /Missing build output/);
 });
 
-const rail = (path) => between(fixture(path), '<aside', '</aside>');
+const aside = (path) => between(fixture(path), '<aside', '</aside>');
+// The right column shows the profile first. The choices start at the "Categories" heading.
+const topicsIn = (html) => html.slice(html.indexOf('>Categories</h2>'));
+const rail = (path) => topicsIn(aside(path));
 const selected = (html) => linksIn((html.match(/<a\b[^>]*aria-current="true"[^>]*>[\s\S]*?<\/a>/g) ?? []).join(''));
 
 test('rail on /posts/ lists all categories and tags with counts', () => {
   assert.deepEqual(linksIn(rail('posts/')), [
-    '/posts/ All 4',
+    '/ All 4',
     '/posts/categories/ai/ AI 2',
     '/posts/categories/projects/ Projects 1',
     '/posts/tags/nlp/ NLP 2',
@@ -75,12 +78,12 @@ test('rail on /posts/ lists all categories and tags with counts', () => {
     '/posts/tags/cplusplus/ C++ 1',
     '/posts/tags/数据/ 数据 1',
   ]);
-  assert.deepEqual(selected(rail('posts/')), ['/posts/ All 4']);
+  assert.deepEqual(selected(rail('posts/')), ['/ All 4']);
 });
 
 test('picking a category narrows the tags; picking a tag keeps the category', () => {
   assert.deepEqual(linksIn(rail('posts/categories/ai/')), [
-    '/posts/ All 4',
+    '/ All 4',
     '/posts/categories/ai/ AI 2',
     '/posts/categories/projects/ Projects 1',
     '/posts/categories/ai/tags/nlp/ NLP 2',
@@ -91,7 +94,7 @@ test('picking a category narrows the tags; picking a tag keeps the category', ()
 
 test('the selected tag links to the page without it', () => {
   assert.deepEqual(selected(rail('posts/categories/ai/tags/nlp/')), ['/posts/categories/ai/ AI 2', '/posts/categories/ai/ NLP 2']);
-  assert.deepEqual(selected(rail('posts/tags/nlp/')), ['/posts/ NLP 2']);
+  assert.deepEqual(selected(rail('posts/tags/nlp/')), ['/ NLP 2']);
 });
 
 test('a post page shows the full rail with nothing selected', () => {
@@ -114,6 +117,47 @@ test('phones get the same choices in a closed section above the list', () => {
 test('list pages load no script beyond what the privacy page loads', () => {
   const scripts = (html) => (html.match(/<script\b/g) ?? []).length;
   assert.equal(scripts(fixture('posts/')), scripts(fixture('privacy/')));
+  assert.equal(scripts(fixture('')), scripts(fixture('privacy/')));
+});
+
+test('home shows pinned posts in full, then all others as compact rows, newest first', () => {
+  const html = fixture('');
+  const pinned = list('');
+  // Drafts and future posts are pinned in the fixtures too, but must not show up.
+  assert.deepEqual(titles(''), ['My site']);
+  assert.match(pinned, /How I built it\./);
+  assert.match(pinned, /#python/);
+
+  const compact = between(html, '<ul id="more-posts"', '</ul>');
+  assert.deepEqual(linksIn(compact), [
+    '/posts/rag-notes/ RAG notes',
+    '/posts/categories/ai/ AI',
+    '/posts/fine-tuning/ Fine-tuning a model',
+    '/posts/categories/ai/ AI',
+    '/posts/plain/ Plain note',
+  ]);
+  assert.match(compact, /<time datetime="2026-03-02"[^>]*>\s*Mar 2, 2026\s*<\/time>/);
+  assert.doesNotMatch(compact, /Searching my own notes/);
+});
+
+test('home order: introduction, "Posts", phone filter, pinned posts, "More posts", compact list', () => {
+  const html = fixture('');
+  const order = ['id="i-start-the-blog', '>Posts</h2>', '<details', '<ul id="posts"', '>More posts</h2>', '<ul id="more-posts"']
+    .map((s) => html.indexOf(s));
+  assert.ok(!order.includes(-1), String(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(between(html, '<summary', '</summary>'), /Filter: All/);
+});
+
+test('home, list pages and post pages show the profile above the topics', () => {
+  for (const path of ['', 'posts/', 'posts/categories/ai/', 'posts/rag-notes/']) {
+    const html = aside(path);
+    assert.ok(html.indexOf('profile-avatar') > -1, path);
+    assert.ok(html.indexOf('profile-avatar') < html.indexOf('>Categories</h2>'), path);
+  }
+  assert.deepEqual(linksIn(rail('')), linksIn(rail('posts/')));
+  assert.deepEqual(selected(rail('')), ['/ All 4']);
+  assert.doesNotMatch(aside('about/'), />Categories</);
 });
 
 // Runs `npm run build` with other example posts, after the builds in `npm run test:build`.
@@ -127,9 +171,22 @@ function build(dir) {
 test('a site without any categories or tags has no empty section and no stray dots', () => {
   assert.equal(build('no-topics').status, 0);
   const html = readPage('posts/', 'dist-fixtures/no-topics');
-  assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 1']);
+  assert.deepEqual(linksIn(topicsIn(between(html, '<aside', '</aside>'))), ['/ All 1']);
   assert.doesNotMatch(between(html, '<aside', '</aside>'), />Tags</);
   assert.doesNotMatch(between(html, '<ul id="posts"', '</ul>'), /·/);
+
+  // Nothing is pinned either, so the home page has only the compact list, under one heading.
+  const home = readPage('', 'dist-fixtures/no-topics');
+  assert.deepEqual(linksIn(between(home, '<ul id="more-posts"', '</ul>')), ['/posts/plain/ Plain note']);
+  assert.match(home, />Posts<\/h2>/);
+  assert.doesNotMatch(home, /More posts|<ul id="posts"/);
+});
+
+test('home without unpinned posts has no empty "More posts" section', () => {
+  assert.equal(build('all-pinned').status, 0);
+  const home = readPage('', 'dist-fixtures/all-pinned');
+  assert.deepEqual(linksIn(between(home, '<ul id="posts"', '</ul>')), ['/posts/post/ Pinned note']);
+  assert.doesNotMatch(home, /More posts|<ul id="more-posts"|Nothing here yet/);
 });
 
 // Astro caches posts between builds, and an empty posts folder doesn't clear that cache.
@@ -138,7 +195,8 @@ test('a build never contains posts from an earlier build', () => {
   assert.equal(build('no-posts').status, 0);
   const html = readPage('posts/', 'dist-fixtures/no-posts');
   assert.match(html, /Nothing here yet\./);
-  assert.deepEqual(linksIn(between(html, '<aside', '</aside>')), ['/posts/ All 0']);
+  assert.deepEqual(linksIn(topicsIn(between(html, '<aside', '</aside>'))), ['/ All 0']);
+  assert.match(readPage('', 'dist-fixtures/no-posts'), /Nothing here yet\./);
 });
 
 test('a tag without letters or numbers stops the build and says why', () => {

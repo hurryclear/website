@@ -1,0 +1,42 @@
+---
+// One line per post (date, title, category). Used on the home page for posts that aren't pinned.
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate, postsUrl, slugifyTerm } from '@lib/content-utils';
+import { t } from '../i18n/ui';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+const { posts } = Astro.props;
+---
+
+<ul id="more-posts" class="flex flex-col divide-y divide-slate-200 dark:divide-gray-800">
+  {
+    posts.length > 0 ? (
+      posts.map((post) => (
+        <li class="flex items-baseline gap-x-4 py-2 first:pt-0">
+          {/* The fixed width (w-24) lines the titles up; shrink-0 stops a long title from squeezing the date. */}
+          <time datetime={isoDate(post.data.date)} class="w-24 shrink-0 text-sm text-slate-500 dark:text-slate-400">
+            {formatDate(post.data.date)}
+          </time>
+          <a
+            href={`/posts/${post.id}/`}
+            class="min-w-0 flex-1 break-words font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-600"
+          >
+            {post.data.title}
+          </a>
+          {post.data.category && (
+            <a
+              href={postsUrl({ category: slugifyTerm(post.data.category) })}
+              class="shrink-0 text-sm text-slate-500 dark:text-slate-400 hover:text-emerald-600"
+            >
+              {post.data.category}
+            </a>
+          )}
+        </li>
+      ))
+    ) : (
+      <li class="text-slate-500 dark:text-slate-400">{t('list.empty')}</li>
+    )
+  }
+</ul>

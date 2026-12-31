@@ -9,6 +9,8 @@ tags: ["dataset", "information-retrieval", "question-answering"]
 image: "./figs/aql-qa-figure.png"
 ---
 
+AQL-QA dataset is the project for my bachelor thesis: [Towards Building a Question Answering Dataset from Search Engine Result Pages](https://downloads.webis.de/theses/papers/jiang_2026.pdf)
+
 # Dataset with analysis
 
 - Build a question answering dataset from search engine result pages (SERPs) that were archived in web archives; 553 million of such archived SERPs are collected in the [Archive Query Log](https://github.com/webis-de/archive-query-log), spanning more than two decades across 775 search providers, including Bing, Google, Baidu, and Yandex.

@@ -10,4 +10,4 @@ links:
     url: "https://www.linkedin.com/in/hurryclear/"
 ---
 
-Towards Data Engineer & Software Developer // CS master student passionate about data science and engineering
+Towards Data Engineer & Software Developer <br>// <u><b>!!!Update: Open for full-time opportunities in data engineering and software development.</b></u>

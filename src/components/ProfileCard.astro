@@ -4,7 +4,6 @@
 // The content lives in src/content/profile/profile.md.
 import { Image } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
-import { t } from '../i18n/ui';
 import SocialLinks from '@components/SocialLinks.astro';
 
 const entry = (await getEntry('profile', 'profile'))!;
@@ -31,6 +30,4 @@ const { Content: Bio } = await render(entry);
   <div class="flex flex-row flex-wrap text-slate-500 dark:text-slate-400">
     <SocialLinks links={links} />
   </div>
-
-  <a class="font-medium hover:text-emerald-600" href="/about/">{t('profile.more')} &rarr;</a>
 </section>

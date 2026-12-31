@@ -15,7 +15,6 @@ export const ui = {
     'filter.title': 'Filter',
     'filter.all': 'All',
     'filter.clearTag': 'Clear this tag',
-    'profile.more': 'More about me',
     'list.empty': 'Nothing here yet.',
     '404.title': 'Page not found',
     '404.sorry': 'Sorry, we couldn’t find the page you’re looking for.',

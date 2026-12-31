@@ -162,7 +162,7 @@ test('only the home page shows the profile, above the topics', () => {
   assert.ok(home.indexOf('profile-avatar') > -1);
   assert.ok(home.indexOf('profile-avatar') < home.indexOf('>Categories</h2>'));
   for (const path of ['posts/', 'posts/categories/ai/', 'posts/tags/nlp/', 'posts/rag-notes/', 'about/', 'privacy/', 'search/', '404.html']) {
-    assert.doesNotMatch(fixture(path), /profile-avatar|More about me/, path);
+    assert.doesNotMatch(fixture(path), /profile-avatar/, path);
   }
   assert.deepEqual(linksIn(rail('')), linksIn(rail('posts/')));
   assert.deepEqual(selected(rail('')), ['/ All 4']);

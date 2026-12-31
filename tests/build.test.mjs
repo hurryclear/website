@@ -86,7 +86,6 @@ test('home renders essay and profile rail', () => {
   const rail = between(html, '<aside', '</aside>');
   assert.match(rail, /<h2[^>]*>[^<]+<\/h2>\s*<div[^>]*>\s*<p>[^<]+/);
   assert.match(rail, /<a href="https:[^"]+" target="_blank"/);
-  assert.match(html, /href="\/about\/"[^>]*>\s*More about me/);
 });
 
 test('about and privacy pages', () => {

@@ -22,7 +22,7 @@ src/pages/              one file per URL: index, about, privacy, search, 404. po
                         posts/[...filter].astro is every list of posts
 src/styles/global.css   Tailwind entry and a few custom rules
 src/assets/             icons (svg) and the profile image, imported by components
-public/                 copied as-is to the site root (favicons)
+public/                 copied as-is to the site root (favicons, demos/ shown inside posts)
 tests/                  unit tests and build tests (they read the HTML in dist/ and dist-fixtures/)
 tests/fixtures/         example posts for the tests. Built into dist-fixtures/, never deployed
 ```
@@ -45,6 +45,18 @@ Write Markdown here.
 ```
 
 A wrong, missing or unknown field makes the build fail with a message naming the file. Write `date` as `YYYY-MM-DD` only: a time plus an offset can render as the previous day, so the schema rejects it. Posts dated in the future are hidden from the production build (like Hugo), and still show in the dev server.
+
+## Embed a demo in a post
+
+Put the demo, as one self-contained HTML file, in `public/demos/`. Then show it in the post:
+
+```html
+<iframe class="demo-frame" src="/demos/my-demo.html" title="What the demo shows" loading="lazy"></iframe>
+
+[Open full size](/demos/my-demo.html)
+```
+
+The `<iframe>` keeps the demo's styles and keyboard controls apart from the site's. The window's size is `.demo-frame` in `src/styles/global.css`. Files in `public/` are always deployed, so the demo's own URL works even while the post is a draft.
 
 ## Categories and tags
 

@@ -57,6 +57,14 @@
   .site-footer__link {
     @apply hover:text-emerald-600;
   }
+
+  /* A demo shown inside a post: <iframe class="demo-frame" src="/demos/...">.
+     An iframe can't grow with its content, so the height is fixed. It is taller
+     on phones, where the demo's text wraps onto more lines. */
+  .demo-frame {
+    @apply block w-full h-[640px] sm:h-[600px] rounded-lg
+           border border-slate-200 dark:border-gray-700;
+  }
 }
 
 /* "prose-quoteless": typography plugin adds decorative quotes around

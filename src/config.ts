@@ -3,7 +3,7 @@
 // Must match the file names (without .svg) in src/assets/icons/.
 export type IconName =
   | 'search' | 'brand-github' | 'brand-linkedin' | 'menu-2' | 'chevron-right' | 'hash'
-  | 'category-2' | 'brightness-down' | 'moon-stars' | 'language' | 'calendar' | 'photo';
+  | 'category-2' | 'brightness-down' | 'moon-stars' | 'language' | 'calendar';
 
 export const SITE = {
   title: 'Hur Jiang',

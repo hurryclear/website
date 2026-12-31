@@ -17,7 +17,7 @@ src/i18n/ui.ts          UI strings and the t() lookup
 src/lib/                helpers: content-utils.ts (pure, unit-tested), posts.ts (reads the posts collection)
 src/layouts/            BaseLayout.astro: <head>, header, footer around every page
 src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PhoneFilter, PostList,
-                        CompactPostList, PostTags, PostPicture, Prose, ...
+                        CompactPostList, PostTags, Prose, ...
                         ThemeToggle.tsx is the only React component (the dark mode button)
 src/pages/              one file per URL: index, about, privacy, search, 404. posts/[slug].astro is one post,
                         posts/[...filter].astro is every list of posts
@@ -53,7 +53,7 @@ A wrong, missing or unknown field makes the build fail with a message naming the
 
 The home page (`src/pages/index.astro`) shows the introduction from `home.md`, then all posts:
 
-1. Posts with `pinned: true`, with their description and a small square picture. Set the picture with `image: './my-post.png'` and put the file next to the post. Astro crops it to a square. Without `image`, a gray placeholder shows. At most `MAX_PINNED` (5, in `src/config.ts`). If more are pinned, the newest ones win.
+1. Posts with `pinned: true`, with their description. A small square picture on the right is optional: put the file next to the post and add `image: './my-post.png'`. Astro crops it to a square. At most `MAX_PINNED` (5, in `src/config.ts`). If more are pinned, the newest ones win.
 2. All other posts, one line each.
 
 Both parts are newest first. Pinning changes nothing on the pages under `/posts/`.

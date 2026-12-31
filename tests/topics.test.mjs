@@ -195,10 +195,8 @@ test('home without unpinned posts has no empty "More posts" section', () => {
   const home = readPage('', 'dist-fixtures/all-pinned');
   assert.deepEqual(linksIn(between(home, '<ul id="posts"', '</ul>')), ['/posts/post/ Pinned note']);
   assert.doesNotMatch(home, /More posts|<ul id="more-posts"|Nothing here yet/);
-  // No `image:` in this post, so a placeholder holds the spot.
-  const pinned = between(home, '<ul id="posts"', '</ul>');
-  assert.match(pinned, /class="post-picture/);
-  assert.doesNotMatch(pinned, /<img/);
+  // The picture is optional: this post has no `image:`, so there is no picture and no empty box.
+  assert.doesNotMatch(between(home, '<ul id="posts"', '</ul>'), /post-picture|<img/);
 });
 
 // Astro caches posts between builds, and an empty posts folder doesn't clear that cache.

@@ -2,6 +2,8 @@
 
 Status: approved in conversation on 2026-12-31.
 
+Changed later the same day: the demos moved from `public/demos/` to `src/content/posts/demos/`, next to the post and its pictures. `src/pages/demos/[name].html.ts` serves them, so their URLs stay `/demos/<name>.html`. The one demo was split in two, `aql-qa-dataset.html` and `aql-qa-construction.html`, each in its own section of the post. The rest of this note describes the first version.
+
 ## Intent
 
 Hur wants a post about the bachelor thesis (the AQL-QA dataset) that shows the existing HTML demo in a small window inside the post, so readers don't have to go to another page.

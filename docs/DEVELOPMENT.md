@@ -23,7 +23,7 @@ src/pages/              one file per URL: index, about, privacy, search, 404. po
                         posts/[...filter].astro is every list of posts
 src/styles/global.css   Tailwind entry and a few custom rules
 src/assets/             icons (svg) and the profile image, imported by components
-public/                 copied as-is to the site root (favicons, demos/ shown inside posts)
+public/                 copied as-is to the site root (favicons)
 tests/                  unit tests and build tests (they read the HTML in dist/ and dist-fixtures/)
 tests/fixtures/         example posts for the tests. Built into dist-fixtures/, never deployed
 ```
@@ -62,7 +62,7 @@ The menu has no Posts link for now, because the home page lists everything. `/po
 
 ## Embed a demo in a post
 
-Put the demo, as one self-contained HTML file, in `public/demos/`. Then show it in the post:
+Put the demo, as one self-contained HTML file, in `src/content/posts/demos/`. Then show it in the post:
 
 ```html
 <iframe class="demo-frame" src="/demos/my-demo.html" title="What the demo shows" loading="lazy"></iframe>
@@ -70,7 +70,7 @@ Put the demo, as one self-contained HTML file, in `public/demos/`. Then show it 
 [Open full size](/demos/my-demo.html)
 ```
 
-The `<iframe>` keeps the demo's styles and keyboard controls apart from the site's. The window's size is `.demo-frame` in `src/styles/global.css`. Files in `public/` are always deployed, so the demo's own URL works even while the post is a draft.
+The `<iframe>` keeps the demo's styles and keyboard controls apart from the site's. The window's size is `.demo-frame` in `src/styles/global.css`. `src/pages/demos/[name].html.ts` serves every file in that folder at `/demos/`, so the demo's own URL works even while the post is a draft.
 
 ## Categories and tags
 

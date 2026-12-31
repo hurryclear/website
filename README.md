@@ -2,7 +2,7 @@
 
 Source for my personal site: **https://hurryclear.com**
 
-I'm a data engineer and software developer at the [Webis Group](https://webis.de) and a recent CS graduate. I'm interested in data mining, software development and NLP research.
+I'm a data engineer and software developer and a recent CS graduate. I'm interested in data mining, software development.
 
 ## Why this site
 

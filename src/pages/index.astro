@@ -31,7 +31,7 @@ const headingClass = 'mb-4 font-semibold uppercase tracking-wide text-xs text-sl
     <h2 class={headingClass}>{t('posts.title')}</h2>
     <PhoneFilter filter={{}} />
 
-    {pinned.length > 0 && <PostList posts={pinned} />}
+    {pinned.length > 0 && <PostList posts={pinned} withPictures />}
     {pinned.length > 0 && others.length > 0 && <h2 class:list={['mt-8', headingClass]}>{t('home.morePosts')}</h2>}
     {/* Without any posts at all, this list shows "Nothing here yet." */}
     {(others.length > 0 || pinned.length === 0) && <CompactPostList posts={others} />}

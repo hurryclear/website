@@ -1,0 +1,25 @@
+---
+// Small square picture on the right of a pinned post on the home page. Used by PostList.
+// A post without `image:` in its Markdown file gets a gray placeholder of the same size.
+// The size is .post-picture in src/styles/global.css.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icon from '@components/Icon.astro';
+
+interface Props {
+  image?: ImageMetadata;
+}
+const { image } = Astro.props;
+---
+
+{/* Generated at 256px, so it stays sharp on high-resolution screens. fit="cover" crops it to a square.
+    alt="" because the picture is decoration: the title next to it already says what the post is. */}
+{
+  image ? (
+    <Image src={image} width={256} height={256} fit="cover" alt="" class="post-picture" />
+  ) : (
+    <div class="post-picture flex items-center justify-center text-slate-400 dark:text-slate-500" aria-hidden="true">
+      <Icon name="photo" class="block h-6 w-6" />
+    </div>
+  )
+}

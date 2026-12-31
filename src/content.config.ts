@@ -11,7 +11,8 @@ const posts = defineCollection({
   // POSTS_DIR is only set by `npm run test:build`, to build the example posts in tests/fixtures/.
   loader: glob({ pattern: '**/*.md', base: import.meta.env.POSTS_DIR ?? './src/content/posts' }),
   // strictObject: a field that isn't listed here (a typo like `tag:`) is an error instead of being ignored.
-  schema: z.strictObject({
+  // `image` comes from Astro: it checks that the picture file exists and lets Astro resize it.
+  schema: ({ image }) => z.strictObject({
     title: z.string(),
     // Write dates as YYYY-MM-DD. A time plus offset can land on the previous UTC day, so reject it.
     date: z.coerce.date().refine((d) => d.getTime() % 86_400_000 === 0, {
@@ -20,6 +21,7 @@ const posts = defineCollection({
     description: z.string().optional(),
     draft: z.boolean().default(false),
     pinned: z.boolean().default(false), // shown with its description at the top of the home page's list
+    image: image().optional(), // small picture for a pinned post, a path relative to the Markdown file
     category: z.enum(CATEGORIES).optional(),
     // A tag's URL is made from its letters and numbers, so a tag like '🚀' would have no page.
     tags: z.array(

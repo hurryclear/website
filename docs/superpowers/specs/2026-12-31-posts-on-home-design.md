@@ -18,6 +18,13 @@ it should be easy to bring the Posts page back into the menu later.
 - Hur pins some posts. Up to five pinned posts show title, date, category, tags and
   description. All other posts are in a compact list.
 
+Added later the same day:
+
+- The line under a post's title is date, slash, tags: `Dec 31, 2026 / #dataset, #nlp`.
+  It no longer shows the category, in the lists and on a post's own page.
+- Pinned posts on the home page have a small square picture on the right, with a
+  placeholder until the post sets `image`.
+
 ## How it looks
 
 ```

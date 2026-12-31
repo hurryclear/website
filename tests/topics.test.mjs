@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { between, linksIn, readPage } from './helpers.mjs';
+import { between, linksIn, readPage, textOf } from './helpers.mjs';
 
 const fixture = (path) => readPage(path, 'dist-fixtures');
 const list = (path) => between(fixture(path), '<ul id="posts"', '</ul>');
@@ -24,17 +24,17 @@ test('symbol and Chinese tags: link and page agree', () => {
   assert.deepEqual(titles('posts/tags/数据/'), ['My site']);
 });
 
-test('overview: title, date, category, tags, description in order, repeated tag once', () => {
+test('overview: title, date, tags, description in order, no category, repeated tag once', () => {
   const first = between(list('posts/'), '<li', '</li>');
   assert.deepEqual(linksIn(first), [
     '/posts/rag-notes/ RAG notes',
-    '/posts/categories/ai/ AI',
     '/posts/tags/nlp/ #NLP',
     '/posts/tags/python/ #python',
   ]);
-  const order = ['RAG notes', 'Mar 2, 2026', '/posts/categories/ai/', '#NLP', 'Searching my own notes.'].map((s) => first.indexOf(s));
+  const order = ['RAG notes', 'Mar 2, 2026', '#NLP', 'Searching my own notes.'].map((s) => first.indexOf(s));
   assert.ok(order[0] > -1);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(textOf(first), /Mar 2, 2026 \/ #NLP, #python Searching/);
 });
 
 test('list pages have only a hidden heading, and a matching tab title', () => {
@@ -44,9 +44,11 @@ test('list pages have only a hidden heading, and a matching tab title', () => {
   assert.match(fixture('posts/'), /<h1 class="sr-only">Posts<\/h1>/);
 });
 
-test('a post page links its category and tags', () => {
-  const links = linksIn(between(fixture('posts/rag-notes/'), '<article', '</article>'));
-  assert.deepEqual(links, ['/posts/categories/ai/ AI', '/posts/tags/nlp/ #NLP', '/posts/tags/python/ #python']);
+test('a post page shows date / tags, without the category', () => {
+  const article = between(fixture('posts/rag-notes/'), '<article', '</article>');
+  assert.deepEqual(linksIn(article), ['/posts/tags/nlp/ #NLP', '/posts/tags/python/ #python']);
+  assert.match(textOf(article), /Mar 2, 2026 \/ #NLP, #python/);
+  assert.doesNotMatch(textOf(between(fixture('posts/plain/'), '<article', '</article>')), /\//);
 });
 
 test('topics of drafts and future posts get no page', () => {
@@ -140,6 +142,12 @@ test('home shows pinned posts in full, then all others as compact rows, newest f
   assert.doesNotMatch(compact, /Searching my own notes/);
 });
 
+test('only pinned posts on the home page have a picture', () => {
+  assert.match(list(''), /<img[^>]+src="[^"]+\.webp"[^>]*class="post-picture/);
+  assert.doesNotMatch(between(fixture(''), '<ul id="more-posts"', '</ul>'), /post-picture/);
+  assert.doesNotMatch(list('posts/'), /post-picture/);
+});
+
 test('home order: introduction, "Posts", phone filter, pinned posts, "More posts", compact list', () => {
   const html = fixture('');
   const order = ['<article', '>Posts</h2>', '<details', '<ul id="posts"', '>More posts</h2>', '<ul id="more-posts"']
@@ -168,12 +176,12 @@ function build(dir) {
   });
 }
 
-test('a site without any categories or tags has no empty section and no stray dots', () => {
+test('a site without any categories or tags has no empty section and no stray slash', () => {
   assert.equal(build('no-topics').status, 0);
   const html = readPage('posts/', 'dist-fixtures/no-topics');
   assert.deepEqual(linksIn(topicsIn(between(html, '<aside', '</aside>'))), ['/ All 1']);
   assert.doesNotMatch(between(html, '<aside', '</aside>'), />Tags</);
-  assert.doesNotMatch(between(html, '<ul id="posts"', '</ul>'), /·/);
+  assert.doesNotMatch(textOf(between(html, '<ul id="posts"', '</ul>')), /\//);
 
   // Nothing is pinned either, so the home page has only the compact list, under one heading.
   const home = readPage('', 'dist-fixtures/no-topics');
@@ -187,6 +195,10 @@ test('home without unpinned posts has no empty "More posts" section', () => {
   const home = readPage('', 'dist-fixtures/all-pinned');
   assert.deepEqual(linksIn(between(home, '<ul id="posts"', '</ul>')), ['/posts/post/ Pinned note']);
   assert.doesNotMatch(home, /More posts|<ul id="more-posts"|Nothing here yet/);
+  // No `image:` in this post, so a placeholder holds the spot.
+  const pinned = between(home, '<ul id="posts"', '</ul>');
+  assert.match(pinned, /class="post-picture/);
+  assert.doesNotMatch(pinned, /<img/);
 });
 
 // Astro caches posts between builds, and an empty posts folder doesn't clear that cache.

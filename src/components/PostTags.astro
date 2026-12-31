@@ -1,0 +1,25 @@
+---
+// The tags of one post as links: " / #nlp, #python". Shows nothing if the post has no tags.
+// Used after the date in PostList and on a post's own page.
+import { postsUrl, uniqueTerms } from '@lib/content-utils';
+
+interface Props {
+  tags: string[];
+}
+const tags = uniqueTerms(Astro.props.tags);
+---
+
+{/* {' '} is a space that Astro keeps. inline-block keeps a tag and its comma together at the end of a line.
+    aria-hidden: the slash only separates things visually, so screen readers skip it. */}
+{
+  tags.length > 0 && (
+    <>
+      {' '}<span aria-hidden="true">/</span>{' '}
+      {tags.map((tag, i) => (
+        <>
+          <span class="inline-block"><a href={postsUrl({ tag: tag.slug })} class="hover:text-emerald-600">#{tag.name}</a>{i < tags.length - 1 && ','}</span>{' '}
+        </>
+      ))}
+    </>
+  )
+}

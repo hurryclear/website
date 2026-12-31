@@ -20,6 +20,11 @@ export function between(html, start, end) {
   return html.slice(from, to);
 }
 
+// The visible text, with every run of spaces as one space.
+export function textOf(html) {
+  return html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+}
+
 // Every link as "href text", e.g. "/posts/categories/ai/ AI 2".
 export function linksIn(html) {
   return [...html.matchAll(/<a\b[^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, inner]) =>

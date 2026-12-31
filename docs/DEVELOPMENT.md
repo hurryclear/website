@@ -17,7 +17,7 @@ src/i18n/ui.ts          UI strings and the t() lookup
 src/lib/                helpers: content-utils.ts (pure, unit-tested), posts.ts (reads the posts collection)
 src/layouts/            BaseLayout.astro: <head>, header, footer around every page
 src/components/         Header, Menu, Footer, ProfileCard, TopicFilter, PhoneFilter, PostList,
-                        CompactPostList, PostTopics, Prose, ...
+                        CompactPostList, PostTags, PostPicture, Prose, ...
                         ThemeToggle.tsx is the only React component (the dark mode button)
 src/pages/              one file per URL: index, about, privacy, search, 404. posts/[slug].astro is one post,
                         posts/[...filter].astro is every list of posts
@@ -39,6 +39,7 @@ date: 2026-10-29              # required, YYYY-MM-DD only (no time)
 description: 'One sentence.'  # optional, shown in the list
 draft: false                  # optional, default false. true = never published
 pinned: false                 # optional, default false. true = shown with its description on the home page
+image: './my-post.png'         # optional, small picture for a pinned post, path relative to this file
 category: 'AI'                # optional, one of CATEGORIES in src/config.ts
 tags: ['astro', 'NLP']        # optional, any names you like
 ---
@@ -52,7 +53,7 @@ A wrong, missing or unknown field makes the build fail with a message naming the
 
 The home page (`src/pages/index.astro`) shows the introduction from `home.md`, then all posts:
 
-1. Posts with `pinned: true`, with their description. At most `MAX_PINNED` (5, in `src/config.ts`). If more are pinned, the newest ones win.
+1. Posts with `pinned: true`, with their description and a small square picture. Set the picture with `image: './my-post.png'` and put the file next to the post. Astro crops it to a square. Without `image`, a gray placeholder shows. At most `MAX_PINNED` (5, in `src/config.ts`). If more are pinned, the newest ones win.
 2. All other posts, one line each.
 
 Both parts are newest first. Pinning changes nothing on the pages under `/posts/`.

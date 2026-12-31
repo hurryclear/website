@@ -1,6 +1,6 @@
 ---
-// Right-rail identity block: avatar, name, bio, social links. Used by BaseLayout: alone with rail="profile",
-// above the categories and tags with rail="topics".
+// Right-rail identity block: avatar, name, bio, social links. Only shown on the home page:
+// BaseLayout puts it above the categories and tags with rail="home".
 import { Image } from 'astro:assets';
 import { SITE } from '@config';
 import { t } from '../i18n/ui';

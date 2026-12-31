@@ -65,7 +65,7 @@ test('combinations without posts and the old URLs are not built', () => {
 });
 
 const aside = (path) => between(fixture(path), '<aside', '</aside>');
-// The right column shows the profile first. The choices start at the "Categories" heading.
+// On the home page the right column shows the profile first. The choices start at the "Categories" heading.
 const topicsIn = (html) => html.slice(html.indexOf('>Categories</h2>'));
 const rail = (path) => topicsIn(aside(path));
 const selected = (html) => linksIn((html.match(/<a\b[^>]*aria-current="true"[^>]*>[\s\S]*?<\/a>/g) ?? []).join(''));
@@ -157,15 +157,16 @@ test('home order: introduction, "Posts", phone filter, pinned posts, "More posts
   assert.match(between(html, '<summary', '</summary>'), /Filter: All/);
 });
 
-test('home, list pages and post pages show the profile above the topics', () => {
-  for (const path of ['', 'posts/', 'posts/categories/ai/', 'posts/rag-notes/']) {
-    const html = aside(path);
-    assert.ok(html.indexOf('profile-avatar') > -1, path);
-    assert.ok(html.indexOf('profile-avatar') < html.indexOf('>Categories</h2>'), path);
+test('only the home page shows the profile, above the topics', () => {
+  const home = aside('');
+  assert.ok(home.indexOf('profile-avatar') > -1);
+  assert.ok(home.indexOf('profile-avatar') < home.indexOf('>Categories</h2>'));
+  for (const path of ['posts/', 'posts/categories/ai/', 'posts/tags/nlp/', 'posts/rag-notes/', 'about/', 'privacy/', 'search/', '404.html']) {
+    assert.doesNotMatch(fixture(path), /profile-avatar|More about me/, path);
   }
   assert.deepEqual(linksIn(rail('')), linksIn(rail('posts/')));
   assert.deepEqual(selected(rail('')), ['/ All 4']);
-  assert.doesNotMatch(aside('about/'), />Categories</);
+  assert.doesNotMatch(fixture('about/'), /<aside/);
 });
 
 // Runs `npm run build` with other example posts, after the builds in `npm run test:build`.

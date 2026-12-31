@@ -1,5 +1,5 @@
 ---
-// Page shell used by every page: <head>, header, main column with a side rail, footer.
+// Page shell used by every page: <head>, header, main column (with a side rail on some pages), footer.
 import '../styles/global.css';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
@@ -11,12 +11,12 @@ import type { PostFilter } from '@lib/content-utils';
 interface Props {
   title?: string; // omitted on the home page
   description?: string;
-  rail?: 'profile' | 'topics' | 'none'; // the right column; 'topics' = profile, then categories and tags
-  filter?: PostFilter; // with rail="topics": what is selected. Left out on a post's own page.
+  rail?: 'home' | 'topics' | 'none'; // the right column; 'topics' = categories and tags, 'home' = profile, then the same
+  filter?: PostFilter; // with a rail: what is selected. Left out on a post's own page.
   sourcePath?: string; // repo-relative content file, passed on to the footer's Source link
   noCanonical?: boolean; // the 404 page is served at any URL, so a canonical link would be wrong
 }
-const { title, description = SITE.description, rail = 'profile', filter, sourcePath, noCanonical = false } = Astro.props;
+const { title, description = SITE.description, rail = 'none', filter, sourcePath, noCanonical = false } = Astro.props;
 
 const pageTitle = title ? `${title} :: ${SITE.title}` : SITE.title;
 // Astro.site comes from `site` in astro.config.mjs; needed to build absolute URLs.
@@ -67,12 +67,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
                   The last two classes keep its scrollbar thin, and dark in dark mode.
                   -ml-2 pl-2 leaves room on the left, so the outline of a focused link isn't cut off. */}
               <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto -ml-2 pl-2 pr-2 [scrollbar-width:thin] dark:[color-scheme:dark]">
-                <ProfileCard />
-                {rail === 'topics' && (
-                  <div class="mt-8 border-t border-slate-200 dark:border-gray-800 pt-8">
-                    <TopicFilter filter={filter} />
+                {rail === 'home' && (
+                  <div class="mb-8 border-b border-slate-200 dark:border-gray-800 pb-8">
+                    <ProfileCard />
                   </div>
                 )}
+                <TopicFilter filter={filter} />
               </div>
             </aside>
           </div>

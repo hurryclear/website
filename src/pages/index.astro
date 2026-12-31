@@ -21,8 +21,8 @@ const { pinned, others } = splitPinned(await getPublishedPosts(), MAX_PINNED);
 const headingClass = 'mb-4 font-semibold uppercase tracking-wide text-xs text-slate-500 dark:text-slate-400';
 ---
 
-{/* filter={{}} means "All" is selected in the right column. */}
-<BaseLayout rail="topics" filter={{}} sourcePath={entry.filePath}>
+{/* rail="home" is the only one with the profile. filter={{}} means "All" is selected in the right column. */}
+<BaseLayout rail="home" filter={{}} sourcePath={entry.filePath}>
   <article>
     <Prose><Content /></Prose>
   </article>

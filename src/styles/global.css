@@ -21,7 +21,7 @@
 }
 
 @layer base {
-  /* Homepage / About profile-card avatar. Square crop + circle done here so
+  /* Home page profile-card avatar. Square crop + circle done here so
      the framing can be tuned live via object-position. */
   .profile-avatar {
     width: 6rem;

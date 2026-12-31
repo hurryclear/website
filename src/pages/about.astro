@@ -10,7 +10,8 @@ const { Content } = await render(entry);
 ---
 
 <BaseLayout title={entry.data.title || 'About'} description={entry.data.description} sourcePath={entry.filePath}>
-  <article>
+  {/* No right column here, so limit the width to keep the lines easy to read. */}
+  <article class="max-w-3xl">
     <PageHeading title={entry.data.title} description={entry.data.description} />
     <div class="mt-8">
       <Prose><Content /></Prose>

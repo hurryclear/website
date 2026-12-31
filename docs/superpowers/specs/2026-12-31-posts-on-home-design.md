@@ -1,7 +1,7 @@
 # Posts on the home page: design
 
 Date: 2026-12-31
-Status: revised (full introduction, pinned posts), waiting for Hur's approval
+Status: approved by Hur on 2026-12-31
 
 ## Intent
 

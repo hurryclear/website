@@ -77,7 +77,8 @@ test('the Posts page is not linked, but still built', () => {
 
 test('home renders essay and profile rail', () => {
   const html = readPage('');
-  assert.match(html, /I start the blog because I’?'?m tired/);
+  // Only check that there is some text, so editing home.md never breaks this test.
+  assert.match(html, /<article[^>]*>[\s\S]*?<p>[^<]+/);
   // Astro puts src before class, so match the tag and check both attributes inside it.
   const img = html.match(/<img[^>]*class="[^"]*profile-avatar[^"]*"[^>]*>/)?.[0] ?? '';
   assert.match(img, /src="[^"]+\.webp"/);

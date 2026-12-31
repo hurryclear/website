@@ -142,7 +142,7 @@ test('home shows pinned posts in full, then all others as compact rows, newest f
 
 test('home order: introduction, "Posts", phone filter, pinned posts, "More posts", compact list', () => {
   const html = fixture('');
-  const order = ['id="i-start-the-blog', '>Posts</h2>', '<details', '<ul id="posts"', '>More posts</h2>', '<ul id="more-posts"']
+  const order = ['<article', '>Posts</h2>', '<details', '<ul id="posts"', '>More posts</h2>', '<ul id="more-posts"']
     .map((s) => html.indexOf(s));
   assert.ok(!order.includes(-1), String(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));

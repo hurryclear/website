@@ -63,6 +63,14 @@
     @apply hover:text-emerald-600;
   }
 
+  /* The text of a post: straight on the left and on the right ("justified").
+     Not on phones (under 640px, Tailwind's `sm`): lines are so short there that
+     the gaps between words get wide. Splitting long words with a hyphen keeps the
+     gaps small; the browser knows how from lang="en" in BaseLayout. */
+  .post-text :where(p, li) {
+    @apply sm:text-justify sm:hyphens-auto;
+  }
+
   /* A demo shown inside a post: <iframe class="demo-frame" src="/demos/...">.
      An iframe can't grow with its content, so the height is fixed. It is taller
      on phones, where the demo's text wraps onto more lines. */

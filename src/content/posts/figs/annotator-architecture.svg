@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 784" role="img" aria-labelledby="t d">
+  <title id="t">Architecture of the AQL SERP annotator</title>
+  <desc id="d">The React frontend has four screens: start page, annotate, edit and parsers. It sends HTTP requests to the FastAPI backend. There, routes pass each request to services, which apply the rules. The backend reads and writes PostgreSQL, saves each page once as files, and gets each page once from the Archive Query Log, which consists of Elasticsearch and S3.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-anchor: middle; fill: #5E5D59; font-size: 16px }
+    .name { font-size: 20px; font-weight: 600; fill: #141413 }
+    .blue { fill: #185FA5 }
+    .label { text-anchor: start; font-size: 15px }
+    .box { fill: #FFFFFF; stroke: #B9B7AE; stroke-width: 1.5 }
+    .app { fill: #E6F1FB; stroke: #85B7EB; stroke-width: 1.5 }
+    .outside { fill: #F0EEE6; stroke: #87867F; stroke-width: 1.5; stroke-dasharray: 6 5 }
+    .part { font-size: 16px; font-weight: 600; fill: #141413 }
+    .small { font-size: 15px }
+    .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: #141413 }
+    .line { stroke: #5E5D59; stroke-width: 2; fill: none }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5E5D59"/>
+    </marker>
+  </defs>
+  <rect width="720" height="784" rx="12" fill="#F5F4EF"/>
+  <rect class="app" x="24" y="24" width="672" height="144" rx="10"/>
+  <text class="name blue" x="360" y="54">React frontend</text>
+  <text x="360" y="77">TypeScript, Material UI</text>
+  <rect class="box" x="40" y="92" width="151" height="60" rx="8"/>
+  <text class="part" x="115.5" y="117">Start page</text>
+  <text class="small" x="115.5" y="138">choose pages</text>
+  <rect class="box" x="203" y="92" width="151" height="60" rx="8"/>
+  <text class="part" x="278.5" y="117">Annotate</text>
+  <text class="small" x="278.5" y="138">mark blocks</text>
+  <rect class="box" x="366" y="92" width="151" height="60" rx="8"/>
+  <text class="part" x="441.5" y="117">Edit</text>
+  <text class="small" x="441.5" y="138">correct, confirm</text>
+  <rect class="box" x="529" y="92" width="151" height="60" rx="8"/>
+  <text class="part" x="604.5" y="117">Parsers</text>
+  <text class="small" x="604.5" y="138">write, test</text>
+  <path class="line" d="M360 172 V226" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="label" x="374" y="204">HTTP requests</text>
+  <rect class="app" x="24" y="230" width="672" height="264" rx="10"/>
+  <text class="name blue" x="360" y="260">FastAPI backend</text>
+  <text x="360" y="283">routes receive a request, services apply the rules</text>
+  <rect class="box" x="40" y="298" width="151" height="38" rx="8"/>
+  <text class="code" x="115.5" y="322">/serps</text>
+  <rect class="box" x="203" y="298" width="151" height="38" rx="8"/>
+  <text class="code" x="278.5" y="322">/annotations</text>
+  <rect class="box" x="366" y="298" width="151" height="38" rx="8"/>
+  <text class="code" x="441.5" y="322">/feature-elements</text>
+  <rect class="box" x="529" y="298" width="151" height="38" rx="8"/>
+  <text class="code" x="604.5" y="322">/parsers</text>
+  <path class="line" d="M360 338 V355" marker-end="url(#a)"/>
+  <rect class="box" x="40" y="357" width="640" height="62" rx="8"/>
+  <text class="part" x="360" y="382">Services</text>
+  <text class="small" x="360" y="404">number elements, check versions, compare XPath and marks</text>
+  <path class="line" d="M124 421 V438" marker-end="url(#a)"/>
+  <rect class="box" x="40.0" y="440" width="168" height="38" rx="8"/>
+  <text class="part" x="124" y="465">SQLAlchemy</text>
+  <path class="line" d="M340 421 V438" marker-end="url(#a)"/>
+  <rect class="box" x="264.0" y="440" width="152" height="38" rx="8"/>
+  <text class="part" x="340" y="465">Page storage</text>
+  <path class="line" d="M576 421 V438" marker-end="url(#a)"/>
+  <rect class="box" x="472.0" y="440" width="208" height="38" rx="8"/>
+  <text class="part" x="576" y="465">Archive client</text>
+  <path class="line" d="M124 498 V570" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="label" x="138" y="540">read, write</text>
+  <path class="line" d="M340 498 V570" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="label" x="354" y="530">save once,</text>
+  <text class="label" x="354" y="549">then read</text>
+  <path class="line" d="M576 570 V498" marker-end="url(#a)"/>
+  <text class="label" x="590" y="530">each page</text>
+  <text class="label" x="590" y="549">only once</text>
+  <rect class="box" x="24" y="574" width="200" height="186" rx="10"/>
+  <text class="name" x="124" y="608">PostgreSQL</text>
+  <text x="124" y="636">list of pages</text>
+  <text x="124" y="659">annotations, marks</text>
+  <text x="124" y="682">categories</text>
+  <text x="124" y="705">parsers</text>
+  <text x="124" y="728">people</text>
+  <rect class="box" x="248" y="574" width="184" height="186" rx="10"/>
+  <text class="name" x="340" y="608">Files</text>
+  <text x="340" y="636">original page</text>
+  <text x="340" y="659">numbered page</text>
+  <text x="340" y="682">both never changed</text>
+  <rect class="outside" x="456" y="574" width="240" height="186" rx="10"/>
+  <text class="name" x="576" y="604">Archive Query Log</text>
+  <text x="576" y="626">read only</text>
+  <rect class="box" x="472" y="640" width="208" height="48" rx="8"/>
+  <text x="576" y="670"><tspan class="part">Elasticsearch</tspan>: index</text>
+  <rect class="box" x="472" y="698" width="208" height="48" rx="8"/>
+  <text x="576" y="728"><tspan class="part">S3</tspan>: pages</text>
+</svg>

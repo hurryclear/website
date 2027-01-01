@@ -1,6 +1,6 @@
 ---
 title: "AQL-QA"
-date: 2026-12-31
+date: 2026-08-01
 description: "A question–answer dataset built from archived search pages which are stored in Archive Query Log dataset."
 draft: false
 pinned: true

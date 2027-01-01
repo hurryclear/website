@@ -26,6 +26,18 @@ test('base layout: title, meta, header, footer', () => {
   assert.match(html, /<a[^>]+href="\/privacy\/"/);
 });
 
+test('every page links the site icon, and both icon files are in the build', () => {
+  for (const page of ['', 'about/', 'posts/hello-world/', '404.html']) {
+    const html = readPage(page);
+    assert.match(html, /<link rel="icon" href="\/favicon\.ico" sizes="32x32">/, page);
+    assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml">/, page);
+  }
+  // The SVG changes its ink color for dark browser tabs.
+  assert.match(readFileSync(join('dist', 'favicon.svg'), 'utf8'), /prefers-color-scheme: dark/);
+  // A real .ico starts with the bytes 00 00 01 00 (the old file was a PNG with the wrong name).
+  assert.deepEqual([...readFileSync(join('dist', 'favicon.ico')).subarray(0, 4)], [0, 0, 1, 0]);
+});
+
 // Runs the inline theme script from dist/index.html against a fake browser; returns the classes it added.
 function runThemeScript({ storage, osDark }) {
   const html = readPage('');

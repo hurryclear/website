@@ -32,6 +32,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {!noCanonical && <link rel="canonical" href={canonical.href} />}
 
+    {/* The browser tab icon. Most browsers use the SVG, which switches to light ink on dark tabs;
+         the .ico is for the ones that can't. Both files are in public/. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
     {/* Set .dark before first paint to avoid a light-mode flash. is:inline stops Astro from bundling
          or moving this script, so it stays right here in <head> and runs before the stylesheet loads.
          It can't be React: React only runs after the page has loaded. */}

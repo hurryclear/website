@@ -2,7 +2,7 @@
 title: "AQL-SERP-Annotator"
 date: 2026-12-10
 description: "A tool for marking features on archived search result pages and designing XPath parsers."
-draft: true
+draft: false
 pinned: true
 category: "Projects"
 tags: ["serp", "question-answering"]

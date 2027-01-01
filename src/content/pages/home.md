@@ -2,6 +2,6 @@
 title: "Home"
 ---
 
-## Writing helps
+## README
 
-To save myself from an "AI-Induced Delusional Spirals", I have started writing.
+Open widely and stay tight. This is my personal website, where I share my projects, thoughts, and experiences. It's a place for me to document my journey and connect the world.

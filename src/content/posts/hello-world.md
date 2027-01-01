@@ -1,10 +1,8 @@
 ---
-title: 'Hello World'
-date: 2026-08-27
-description: 'First post on the new site.'
+title: "Hello World"
+date: 2026-07-01
+description: "First post on the new site."
 draft: false
 ---
 
-This is the first post. Replace it with real content when you're ready.
-
-A test post.
+This is the first post, "Hello World". Welcome to the new site!

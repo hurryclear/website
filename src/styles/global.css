@@ -78,6 +78,17 @@
     @apply block w-full h-[640px] sm:h-[600px] rounded-lg
            border border-slate-200 dark:border-gray-700;
   }
+
+  /* The SERP annotator animation scales like one picture, so it gets a shape instead
+     of a fixed height. It has a tall version for phones. Both shapes come from the
+     animation's own file: 64 x 40 and 36 x 53. */
+  .demo-frame.annotation-demo {
+    height: auto;
+    aspect-ratio: 64 / 40;
+    @media (width <= 600px) {
+      aspect-ratio: 36 / 53;
+    }
+  }
 }
 
 /* "prose-quoteless": typography plugin adds decorative quotes around

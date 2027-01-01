@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From a search result page to a question-answer pair</title>
+<style>
+/* A short loop that shows the whole process: mark a block, write a parser that finds the
+   block, its answer and its source, and get a question-answer pair. One file, loads
+   nothing else.
+
+   Size: everything is measured in rem, and the size of 1rem follows the window, so the
+   whole drawing grows and shrinks like one picture: 64 x 40 rem when the window is
+   wide, 36 x 53 rem when it is taller than wide (a phone).
+
+   Motion: the styles outside the "no-preference" block are the still picture that
+   people with reduced motion see. Inside it, every animation runs on the same 30 s
+   loop, so 0.3 s = 1 %, and each one ends exactly as it starts. The clicks, in seconds:
+   2.6 the block, 5.2 the category, 7.2 Accept, 9.9 first rule, 13 Parse, 15.4 second
+   rule, 17.1 third rule, 19.3 Parse. */
+
+html { font-size: min(100vw / 64, 100vh / 40); -webkit-text-size-adjust: none; text-size-adjust: none; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: grid; place-items: center; height: 100vh; overflow: hidden; background: #F5F4EF; color: #141413; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; line-height: 1.4; }
+
+
+.stage { position: relative; width: 64rem; height: 40rem;
+  /* where the pointer goes, and where question, answer and source move from and to */
+  --rest: 36rem, 32rem; --block: 29.7rem, 19.8rem; --pick: 57rem, 11.5rem; --accept: 57rem, 23.8rem; --rule1: 58.2rem, 13.2rem; --rule2: 53.8rem, 18.8rem; --rule3: 53.8rem, 24.4rem; --parse: 57.3rem, 28.7rem; --q0: 21.4rem, 6.7rem; --q1: 44.1rem, 11.2rem; --a0: 18.2rem, 14.2rem; --a1: 44.1rem, 18.7rem; --s0: 10.5rem, 18.4rem; --s1: 44.1rem, 26.1rem; }
+/* isolate: keeps page 1, which lies on top of page 2, below the pointer */
+.window { isolation: isolate; position: absolute; inset: 1.4rem 1.6rem 5.4rem; display: grid; grid-template: 4rem 1fr / 1fr 20.8rem; overflow: hidden; background: #fff; border: 0.1rem solid rgba(31, 30, 29, 0.18); border-radius: 1.2rem; box-shadow: 0 0.6rem 2.4rem rgba(31, 30, 29, 0.07); }
+
+
+/* top bar */
+.bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 1.4rem 0 1.6rem; border-bottom: 0.1rem solid rgba(31, 30, 29, 0.13); }
+.bar b { font-size: 1.35rem; font-weight: 600; }
+.stages { display: flex; gap: 0.4rem; font-size: 1.2rem; font-weight: 500; color: #6B6A65; }
+.stages span { padding: 0.3rem 0.9rem; border-radius: 0.7rem; }
+.s3 { background-color: #E6F1FB; color: #185FA5; }
+
+/* the search result page, in the look of the demo's "Demo Search" */
+.page { position: relative; overflow: hidden; background: #fff; }
+.search { display: flex; align-items: center; gap: 1.2rem; height: 4rem; padding: 0 1.6rem; background: #f8f4f5; border-bottom: 0.1rem solid #e9dfe2; font-size: 1.15rem; }
+.search b { color: #a12a52; letter-spacing: -0.02em; }
+.search b span { color: #2b2f3a; font-weight: 500; }
+.search p { flex: 1; max-width: 22rem; padding: 0.4rem 1rem; background: #fff; border: 0.1rem solid #d9ccd0; border-radius: 0.7rem; }
+.result { display: grid; gap: 0.6rem; padding: 1.2rem 1.6rem; }
+.result i { height: 0.7rem; border-radius: 0.35rem; background: #E6E5EA; }
+.result i:first-child { width: 46%; height: 0.9rem; background: #C9CAD6; }
+.result i:nth-child(2) { width: 88%; }
+.result i:nth-child(3) { width: 71%; }
+
+.search p { position: relative; }
+.snippet { position: relative; margin: 1.9rem 1.6rem 0.9rem; padding: 1.3rem 1.4rem 1.2rem; border: 0.1rem solid #ddd5d8; border-radius: 1rem; outline: 0.28rem solid #4CAF50; outline-offset: 0.2rem; background-color: rgba(76, 175, 80, 0.1); }
+.answer { position: relative; padding-right: 5.5rem; font-size: 1.45rem; line-height: 1.5; }
+cite { position: relative; display: block; width: max-content; margin-top: 1.2rem; font-size: 1.2rem; font-style: normal; color: #555a67; }
+.snippet h3 { margin-top: 0.6rem; font-size: 1.35rem; font-weight: 550; color: #27346b; }
+/* coloured frames around the question, the answer and the source */
+mark { position: absolute; inset: -0.3rem -0.6rem; border: 0.2rem solid; border-radius: 0.6rem; }
+.answer mark { right: 4.9rem; border-color: #6A4FC4; background: rgba(106, 79, 196, 0.12); }
+cite mark { border-color: #C0398F; background: rgba(192, 57, 143, 0.1); }
+.search mark { inset: -0.1rem; border-color: #2b2f3a; border-radius: 0.7rem; background: rgba(43, 47, 58, 0.06); }
+.label, .hit span { position: absolute; right: 1rem; padding: 0.15rem 0.8rem; border-radius: 0.5rem; background: #2E7D32; color: #fff; font-size: 1.15rem; font-weight: 600; }
+.label { top: -1.05rem; }
+.hit { position: absolute; inset: -1rem; border: 0.35rem solid #2775C7; border-radius: 1.8rem; }
+.hit span { right: 1.65rem; bottom: -0.95rem; background: #2775C7; }
+.chip, .tag { position: absolute; padding: 0.2rem 0.7rem; border-radius: 0.5rem; background: #2b2f3a; color: #fff; font: 1.1rem/1.4 ui-monospace, Menlo, monospace; white-space: nowrap; opacity: 0; }
+.chip { left: 1rem; bottom: -1.3rem; }
+.answer .tag { right: 0; top: 0; }
+cite .tag { left: calc(100% + 1.2rem); top: -0.1rem; }
+
+/* the panel: its four contents lie on top of each other */
+.panel { position: relative; background: #FBFAF7; border-left: 0.1rem solid rgba(31, 30, 29, 0.13); }
+.panel > * { position: absolute; inset: 1.4rem; opacity: 0; }
+.panel h2 { margin-bottom: 0.8rem; font-size: 1.3rem; font-weight: 600; }
+.panel .pair { opacity: 1; }
+.empty { display: grid; place-items: center; border: 0.15rem dashed #CFCDC4; border-radius: 0.9rem; font-size: 1.25rem; color: #6B6A65; }
+.option, .button { display: flex; align-items: center; height: 3.2rem; border-radius: 0.8rem; font-size: 1.25rem; }
+.option { position: relative; margin-bottom: 0.6rem; padding-left: 3.2rem; background: #fff; border: 0.1rem solid rgba(31, 30, 29, 0.2); }
+.option::before { content: ""; position: absolute; left: 1rem; width: 1.3rem; height: 1.3rem; border: 0.12rem solid #87867F; border-radius: 50%; }
+.chosen { position: absolute; inset: -0.1rem; display: flex; align-items: center; padding-left: 3.2rem; border: 0.15rem solid #2775C7; border-radius: 0.8rem; background: #E6F1FB; color: #185FA5; font-weight: 600; }
+.chosen::before { content: ""; position: absolute; left: 0.95rem; width: 1.3rem; height: 1.3rem; border: 0.42rem solid #2775C7; border-radius: 50%; background: #fff; }
+.button { justify-content: center; background: #2775C7; color: #fff; font-weight: 500; }
+.accept { margin-top: 1.5rem; }
+.rule { margin-bottom: 0.8rem; font-size: 1.15rem; font-weight: 600; }
+.rule div { position: relative; display: flex; align-items: center; height: 3rem; margin-top: 0.2rem; padding-left: 0.8rem; background: #fff; border: 0.1rem solid rgba(31, 30, 29, 0.3); border-radius: 0.8rem; }
+.rule code { overflow: hidden; white-space: nowrap; font: 1.05rem/1.6 ui-monospace, Menlo, monospace; box-sizing: content-box; border-right: 0.15rem solid transparent; }
+.rule i { position: absolute; right: -0.5rem; top: -0.8rem; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #2E7D32; color: #fff; font-size: 1.1rem; font-style: normal; }
+.parse { margin-top: 1.2rem; }
+.r1 { color: #185FA5; } .r2, .pair .a b { color: #6A4FC4; } .r3, .pair .s b { color: #C0398F; }
+.rule code { color: #141413; }
+.pair p { margin-bottom: 0.9rem; padding: 0.7rem 1rem; background: #fff; border: 0.1rem solid rgba(31, 30, 29, 0.18); border-radius: 0.8rem; font-size: 1.25rem; }
+.pair b { display: block; font-size: 1.1rem; font-weight: 600; }
+
+/* caption and pointer */
+.caption { position: absolute; inset: auto 0 0; display: grid; height: 5.4rem; place-items: center; font-size: 1.8rem; font-weight: 600; }
+.caption p { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.9rem; opacity: 0; }
+.caption .still { opacity: 1; }
+.caption i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #141413; color: #fff; font-size: 1.35rem; font-style: normal; }
+.pointer { position: absolute; left: 0; top: 0; display: none; width: 2.6rem; }
+.pointer svg { display: block; width: 100%; overflow: visible; transform-origin: 0 0; }
+.ring { position: absolute; left: -2rem; top: -2rem; width: 4rem; height: 4rem; border: 0.3rem solid #141413; border-radius: 50%; opacity: 0; }
+
+.dot { position: absolute; left: 0; top: 0; width: 1.4rem; height: 1.4rem; border-radius: 50%; opacity: 0; }
+.dot.q { background: #2b2f3a; } .dot.a { background: #6A4FC4; } .dot.s { background: #C0398F; }
+
+/* taller than wide: the panel goes under the page */
+@media (max-aspect-ratio: 1/1) {
+  html { font-size: min(100vw / 36, 100vh / 53); }
+  .stage { width: 36rem; height: 53rem;
+    --rest: 29rem, 25rem; --block: 24.7rem, 20.9rem; --pick: 26.7rem, 34rem; --accept: 26.7rem, 45.6rem; --rule1: 29.8rem, 33.9rem; --rule2: 23.5rem, 37.5rem; --rule3: 23.5rem, 41.1rem; --parse: 27.3rem, 45.4rem; --q0: 21.2rem, 6.3rem; --q1: 4.9rem, 33rem; --a0: 14.6rem, 14.9rem; --a1: 4.9rem, 37.9rem; --s0: 10.3rem, 20.3rem; --s1: 4.9rem, 42.8rem; }
+  .window { inset: 1rem 1rem 5rem; grid-template: 4rem 23rem 1fr / 1fr; }
+  .panel { border-left: 0; border-top: 0.1rem solid rgba(31, 30, 29, 0.13); }
+  .panel > * { inset: 1.2rem 1.4rem; }
+  .bar { padding-right: 1rem; }
+  .stages { gap: 0; }
+  .accept { margin-top: 0.8rem; }
+  .rule { display: grid; grid-template-columns: 6rem 1fr; align-items: center; margin-bottom: 0.6rem; }
+  .rule div { margin: 0; }
+  .rule code { font-size: 1.2rem; }
+  .pair p { display: grid; grid-template-columns: 6.6rem 1fr; margin-bottom: 0.7rem; }
+  .pair b { line-height: 1.6; }
+  .caption { height: 5rem; font-size: 1.7rem; }
+  .caption .still { font-size: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage * { animation: 30s linear infinite; }
+  .rule code { animation-duration: 30s, 30s; }
+  .pointer { display: block; }
+  .caption .still { opacity: 0; }
+
+  .pointer { animation-name: move; }
+  @keyframes move {
+    0%, 3.33% { transform: translate(var(--rest)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    7.33%, 12.33% { transform: translate(var(--block)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    16%, 20% { transform: translate(var(--pick)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    23%, 28.67% { transform: translate(var(--accept)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    32%, 39.67% { transform: translate(var(--rule1)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    42.33%, 48% { transform: translate(var(--parse)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    50.33%, 54.33% { transform: translate(var(--rule2)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    56%, 61% { transform: translate(var(--rule3)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    63.33%, 68% { transform: translate(var(--parse)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    72%, 100% { transform: translate(var(--rest)); }
+  }
+  .pointer svg { animation-name: press; }
+  @keyframes press {
+    0%, 7.83%, 9.5%, 16.5%, 18.17%, 23.17%, 24.83%, 32.17%, 33.83%, 42.5%, 44.17%, 50.5%, 52.17%, 56.17%, 57.83%, 63.5%, 65.17%, 100% { transform: scale(1); }
+    8.67%, 17.33%, 24%, 33%, 43.33%, 51.33%, 57%, 64.33% { transform: scale(0.8); }
+  }
+  .ring { animation-name: ring; }
+  @keyframes ring {
+    0%, 8.66%, 17.32%, 23.99%, 32.99%, 43.32%, 51.32%, 56.99%, 64.32%, 100% { opacity: 0; transform: scale(0.2); }
+    8.67%, 17.33%, 24%, 33%, 43.33%, 51.33%, 57%, 64.33% { opacity: 0.55; transform: scale(0.2); }
+    12%, 20.67%, 27.33%, 36.33%, 46.67%, 54.67%, 60.33%, 67.67% { opacity: 0; transform: scale(1); }
+    12.01%, 20.68%, 27.34%, 36.34%, 46.68%, 54.68%, 60.34%, 67.68% { opacity: 0; transform: scale(0.2); }
+  }
+
+  /* the page: orange while marking, green once accepted, blue around what the first rule finds */
+  .snippet { animation-name: mark; }
+  @keyframes mark {
+    0%, 8.67%, 98%, 100% { outline-color: rgba(255, 165, 0, 0); background-color: rgba(255, 165, 0, 0); }
+    10%, 24% { outline-color: #FFA500; background-color: rgba(255, 165, 0, 0.1); }
+    25.33%, 96% { outline-color: #4CAF50; background-color: rgba(76, 175, 80, 0.1); }
+  }
+  .label { animation-name: label; }
+  @keyframes label {
+    0%, 24.33%, 98%, 100% { opacity: 0; transform: translateY(0.5rem); }
+    26.33%, 96% { opacity: 1; transform: none; }
+  }
+  .chip { animation-name: chip; }
+  @keyframes chip {
+    0%, 29%, 48%, 100% { opacity: 0; }
+    30.67%, 46.67% { opacity: 1; }
+  }
+  .hit { animation-name: hit; }
+  @keyframes hit {
+    0%, 43.33%, 98%, 100% { opacity: 0; transform: scale(1.05); }
+    45%, 96% { opacity: 1; transform: none; }
+  }
+  .tag { animation-name: tag; }
+  @keyframes tag {
+    0%, 48%, 71%, 100% { opacity: 0; }
+    49.67%, 69.67% { opacity: 1; }
+  }
+  .answer mark { animation-name: answer-mark; }
+  @keyframes answer-mark {
+    0%, 64.33%, 98%, 100% { opacity: 0; }
+    66%, 96% { opacity: 1; }
+  }
+  .stage cite mark { animation-name: source-mark; }
+  @keyframes source-mark {
+    0%, 65.67%, 98%, 100% { opacity: 0; }
+    67.33%, 96% { opacity: 1; }
+  }
+  .search mark { animation-name: question-mark; }
+  @keyframes question-mark {
+    0%, 71.67%, 98%, 100% { opacity: 0; }
+    73%, 96% { opacity: 1; }
+  }
+
+  /* the panel: nothing marked, category, rules, pair */
+  .empty { animation-name: empty; }
+  @keyframes empty {
+    0%, 9.67%, 98.67%, 100% { opacity: 1; }
+    10.67%, 97.33% { opacity: 0; }
+  }
+  .form { animation-name: form; }
+  @keyframes form {
+    0%, 10.67%, 28%, 100% { opacity: 0; }
+    12%, 27.33% { opacity: 1; }
+  }
+  .chosen { animation-name: chosen; }
+  @keyframes chosen {
+    0%, 17.33%, 28.67%, 100% { opacity: 0; }
+    18.33%, 28.33% { opacity: 1; }
+  }
+  .accept { animation-name: accept; }
+  @keyframes accept {
+    0%, 17.67%, 25%, 100% { opacity: 0.4; }
+    19%, 24% { opacity: 1; }
+  }
+  .rules { animation-name: rules; }
+  @keyframes rules {
+    0%, 28%, 70.67%, 100% { opacity: 0; }
+    29.33%, 70% { opacity: 1; }
+  }
+
+  /* each rule is typed letter by letter */
+  .r1 code { animation-name: type1, caret1; }
+  @keyframes type1 {
+    0%, 33.33% { width: 0; animation-timing-function: steps(23); }
+    39.33%, 73.33% { width: 23ch; animation-timing-function: step-end; }
+    73.37%, 100% { width: 0; }
+  }
+  @keyframes caret1 {
+    0%, 32.99%, 40.33%, 100% { border-color: transparent; }
+    33%, 40.32% { border-color: #141413; }
+  }
+  .r2 code { animation-name: type2, caret2; }
+  @keyframes type2 {
+    0%, 51.67% { width: 0; animation-timing-function: steps(4); }
+    53.67%, 73.33% { width: 4ch; animation-timing-function: step-end; }
+    73.37%, 100% { width: 0; }
+  }
+  @keyframes caret2 {
+    0%, 51.32%, 54.67%, 100% { border-color: transparent; }
+    51.33%, 54.66% { border-color: #141413; }
+  }
+  .r3 code { animation-name: type3, caret3; }
+  @keyframes type3 {
+    0%, 57.33% { width: 0; animation-timing-function: steps(7); }
+    60.33%, 73.33% { width: 7ch; animation-timing-function: step-end; }
+    73.37%, 100% { width: 0; }
+  }
+  @keyframes caret3 {
+    0%, 56.99%, 61.33%, 100% { border-color: transparent; }
+    57%, 61.32% { border-color: #141413; }
+  }
+  .r2, .r3 { animation-name: later; }
+  @keyframes later {
+    0%, 47.67%, 73.33%, 100% { opacity: 0.35; }
+    49.33%, 70.67% { opacity: 1; }
+  }
+  .r1 i { animation-name: check1; }
+  @keyframes check1 {
+    0%, 44.33%, 73.33%, 100% { opacity: 0; }
+    45.33%, 70.67% { opacity: 1; }
+  }
+  .r2 i { animation-name: check2; }
+  @keyframes check2 {
+    0%, 65.33%, 73.33%, 100% { opacity: 0; }
+    66.33%, 70.67% { opacity: 1; }
+  }
+  .r3 i { animation-name: check3; }
+  @keyframes check3 {
+    0%, 66.67%, 73.33%, 100% { opacity: 0; }
+    67.67%, 70.67% { opacity: 1; }
+  }
+  .parse { animation-name: parse; }
+  @keyframes parse {
+    0%, 39%, 44.33%, 59.67%, 65.33%, 100% { opacity: 0.4; }
+    40.33%, 43.33%, 61%, 64.33% { opacity: 1; }
+  }
+
+  /* question, answer and source move from the page into the pair */
+  .pair { animation-name: pair; }
+  @keyframes pair {
+    0%, 70.67%, 98%, 100% { opacity: 0; }
+    72%, 96% { opacity: 1; }
+  }
+  .dot.q { animation-name: dot-q; }
+  @keyframes dot-q {
+    0%, 73.33% { opacity: 0; transform: translate(var(--q0)); }
+    73.83% { opacity: 1; transform: translate(var(--q0)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    76.5% { opacity: 1; transform: translate(var(--q1)); }
+    77% { opacity: 0; transform: translate(var(--q1)); }
+    77.03%, 100% { opacity: 0; transform: translate(var(--q0)); }
+  }
+  .pair .q { animation-name: row-q; }
+  @keyframes row-q {
+    0%, 76.33%, 98.33%, 100% { opacity: 0; }
+    77.33%, 98% { opacity: 1; }
+  }
+  .dot.a { animation-name: dot-a; }
+  @keyframes dot-a {
+    0%, 77.67% { opacity: 0; transform: translate(var(--a0)); }
+    78.17% { opacity: 1; transform: translate(var(--a0)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    80.83% { opacity: 1; transform: translate(var(--a1)); }
+    81.33% { opacity: 0; transform: translate(var(--a1)); }
+    81.37%, 100% { opacity: 0; transform: translate(var(--a0)); }
+  }
+  .pair .a { animation-name: row-a; }
+  @keyframes row-a {
+    0%, 80.67%, 98.33%, 100% { opacity: 0; }
+    81.67%, 98% { opacity: 1; }
+  }
+  .dot.s { animation-name: dot-s; }
+  @keyframes dot-s {
+    0%, 82% { opacity: 0; transform: translate(var(--s0)); }
+    82.5% { opacity: 1; transform: translate(var(--s0)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    85.17% { opacity: 1; transform: translate(var(--s1)); }
+    85.67% { opacity: 0; transform: translate(var(--s1)); }
+    85.7%, 100% { opacity: 0; transform: translate(var(--s0)); }
+  }
+  .pair .s { animation-name: row-s; }
+  @keyframes row-s {
+    0%, 85%, 98.33%, 100% { opacity: 0; }
+    86%, 98% { opacity: 1; }
+  }
+
+  /* top bar and captions */
+  .s1 { animation-name: stage1; }
+  @keyframes stage1 {
+    0%, 27.67%, 98.33%, 100% { background-color: #E6F1FB; color: #185FA5; }
+    28.67%, 97.33% { background-color: rgba(230, 241, 251, 0); color: #6B6A65; }
+  }
+  .s2 { animation-name: stage2; }
+  @keyframes stage2 {
+    0%, 27.67%, 71.33%, 100% { background-color: rgba(230, 241, 251, 0); color: #6B6A65; }
+    28.67%, 70.33% { background-color: #E6F1FB; color: #185FA5; }
+  }
+  .s3 { animation-name: stage3; }
+  @keyframes stage3 {
+    0%, 70.33%, 97.33%, 100% { background-color: rgba(230, 241, 251, 0); color: #6B6A65; }
+    71.33%, 96.33% { background-color: #E6F1FB; color: #185FA5; }
+  }
+  .c1 { animation-name: c1; }
+  @keyframes c1 {
+    0%, 10.67%, 98.67%, 100% { opacity: 1; }
+    11.33%, 97.67% { opacity: 0; }
+  }
+  .c2 { animation-name: c2; }
+  @keyframes c2 {
+    0%, 11.33%, 28.33%, 100% { opacity: 0; }
+    12%, 27.67% { opacity: 1; }
+  }
+  .c3 { animation-name: c3; }
+  @keyframes c3 {
+    0%, 28.33%, 47.67%, 100% { opacity: 0; }
+    29%, 47% { opacity: 1; }
+  }
+  .c4 { animation-name: c4; }
+  @keyframes c4 {
+    0%, 47.67%, 71%, 100% { opacity: 0; }
+    48.33%, 70.33% { opacity: 1; }
+  }
+  .c5 { animation-name: c5; }
+  @keyframes c5 {
+    0%, 71%, 97.67%, 100% { opacity: 0; }
+    71.67%, 97% { opacity: 1; }
+  }
+}
+</style>
+</head>
+<body>
+<div class="stage" role="img" aria-label="On a search result page, a person marks the featured snippet and chooses its category. They write rules that find the block, its answer text and its source. Together with the search query this gives a question-answer pair.">
+  <div class="window" aria-hidden="true">
+    <div class="bar">
+      <b>SERP annotator</b>
+      <div class="stages"><span class="s1">Mark</span><span class="s2">Parse</span><span class="s3">Q&amp;A pair</span></div>
+    </div>
+
+    <div class="page">
+      <div class="search"><b>Demo<span>Search</span></b><p>why is the sky blue<mark></mark></p></div>
+      <div class="snippet">
+        <div class="hit"><span>Found</span></div>
+        <span class="label">Featured snippet</span>
+        <p class="answer">The sky is blue because air spreads blue light more than red light.<mark></mark><span class="tag">&lt;p&gt;</span></p>
+        <cite>ask-a-physicist.example<mark></mark><span class="tag">&lt;cite&gt;</span></cite>
+        <h3>Why is the sky blue? A short answer</h3>
+        <span class="chip">&lt;div class="snippet"&gt;</span>
+      </div>
+      <div class="result"><i></i><i></i><i></i></div>
+      <div class="result"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="panel">
+      <div class="empty">No block marked yet</div>
+      <div class="form">
+        <h2>Category</h2>
+        <div class="option">Featured snippet<span class="chosen">Featured snippet</span></div>
+        <div class="option">People also ask</div>
+        <div class="option">Images</div>
+        <div class="button accept">Accept</div>
+      </div>
+      <div class="rules">
+        <h2>Parser rules (XPath)</h2>
+        <div class="rule r1">Block<div><code>//div[@class="snippet"]</code><i>✓</i></div></div>
+        <div class="rule r2">Answer<div><code>.//p</code><i>✓</i></div></div>
+        <div class="rule r3">Source<div><code>.//cite</code><i>✓</i></div></div>
+        <div class="button parse">Parse this page</div>
+      </div>
+      <div class="pair">
+        <h2>Question-answer pair</h2>
+        <p class="q"><b>Question</b>why is the sky blue</p>
+        <p class="a"><b>Answer</b><span>The sky is blue because air spreads blue light more than red light.</span></p>
+        <p class="s"><b>Source</b>ask-a-physicist.example</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption" aria-hidden="true">
+    <p class="c1"><i>1</i>Mark a block</p>
+    <p class="c2"><i>2</i>Choose its category</p>
+    <p class="c3"><i>3</i>Write a rule that finds it</p>
+    <p class="c4"><i>4</i>Find the answer and its source</p>
+    <p class="c5"><i>5</i>Get a question-answer pair</p>
+    <p class="still">From search result to question-answer pair</p>
+  </div>
+
+  <div class="dot q" aria-hidden="true"></div><div class="dot a" aria-hidden="true"></div><div class="dot s" aria-hidden="true"></div>
+  <div class="pointer" aria-hidden="true">
+    <div class="ring"></div>
+    <svg viewBox="0 0 26 32"><path d="M0 0v25l6-5.5L10.5 30l5-2.2L11 17.600h8.500z" fill="#141413" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+</body>
+</html>
